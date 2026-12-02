@@ -48,18 +48,18 @@ If no platform is named, your first message is one question: which platform, wit
 
 Fetch the requirements or prerequisites section for the chosen platform. Then send one message with two parts.
 
-Part 1 is one numbered list of questions. At most 10 questions, one line each, no sub-questions. Give a default where the docs give one. Ask only what the chosen platform's docs need. Do not ask what a read-only command can tell you in Phase 1; list those under "I will check these myself". Typical questions:
+Part 1 is one numbered list of questions. At most 10 questions, one line each, one ask per number. A detail you can detect, or that only matters at a later step (ingress class, private CA, pull secret, identity provider), waits until then. Give a default where the docs give one. Ask only what the chosen platform's docs need. Do not ask what a read-only command can tell you in Phase 1; list those under "I will check these myself". Typical questions:
 
 1. Where is the LangGuard delivery on this machine? (Helm, Azure, Google Cloud: `langguard-install.zip`. Databricks: the app artifact zip; the license key stays out of chat.)
 2. The target: Databricks CLI profile, Google Cloud project ID and region, Kubernetes context, or Azure subscription, resource group and AKS cluster.
-3. New or existing infrastructure, where the docs offer the choice (Google Cloud), and service mesh yes or no.
-4. The domain for LangGuard, and who can create DNS records in its parent zone.
-5. The database: an existing PostgreSQL server (host, port, admin role name), or the pilot database for an evaluation only (Helm).
+3. New or existing infrastructure, where the docs offer the choice (Google Cloud).
+4. The domain for LangGuard.
+5. The database: an existing PostgreSQL server, or the pilot database for an evaluation only (Helm).
 6. Container registry, if the platform needs one.
 7. The admin email address for the first sign-in.
 8. Outbound email: SMTP relay host or Amazon SES, and sender address, or later (needed before you invite users).
-9. Model provider for LangGuard's AI features (Azure OpenAI, AWS Bedrock, OpenAI-compatible, Vertex AI, or none), and AI gateway on or off, where the docs offer it.
-10. Single sign-on now or later, and which identity provider (Microsoft Entra ID, Google Workspace, or SAML 2.0 such as Okta).
+9. Model provider for LangGuard's AI features (Azure OpenAI, AWS Bedrock, OpenAI-compatible, Vertex AI, or none). The AI gateway keeps the docs default unless the user asks.
+10. Single sign-on now or later.
 
 After the questions, list under "I will check these myself" the read-only checks you will run in Phase 1. End Part 1 with: Reply "defaults" to accept every default.
 
