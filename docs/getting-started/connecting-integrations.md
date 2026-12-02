@@ -84,9 +84,11 @@ AI gateways proxy LLM traffic through a central point, making them a convenient 
    - **Proxy Base URL**: Your LiteLLM proxy endpoint
 3. Click **Connect LiteLLM**. LangGuard tests the connection before it saves the integration.
 
-LangGuard polls the proxy for MCP servers, tools, and identities. To receive traces, set up
-OpenTelemetry forwarding on the proxy. See the
-[LiteLLM integration](/integrations/litellm#forward-traces-with-opentelemetry) for this and the
+LangGuard polls the proxy for MCP servers, tools, and identities. To receive traces, the proxy
+must forward them with OpenTelemetry. Select **Automatic** in the dialog to let LangGuard set up
+the trace forwarding and the guardrails. For this, the key must have the proxy admin role. Select
+**Manual** to set them up yourself. See the
+[LiteLLM integration](/integrations/litellm#set-up-opentelemetry-and-guardrails) for both ways and the
 optional settings.
 
 ### Cloudflare AI Gateway
