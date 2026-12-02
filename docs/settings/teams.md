@@ -328,7 +328,7 @@ environment variable.
 - If Microsoft cannot reach LangGuard, use the
   [Microsoft Teams alert destination](/settings/webhooks#microsoft-teams-destination).
 - In a [Databricks App](/private-install/databricks-app), the LangGuard app for Teams
-  is not available. The page shows "Microsoft Teams isn't available on this
+  is not available. The page shows "Microsoft Teams is not available on this
   deployment". The alert destination works.
 
 ## Troubleshooting {#troubleshooting}
