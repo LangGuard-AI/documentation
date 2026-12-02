@@ -18,8 +18,10 @@ The LiteLLM integration enables LangGuard to:
 - **Track usage per model and provider** across your organization
 - **Capture request/response data** for policy evaluation
 - **Analyze costs and performance** across models
-- **Enforce policies in real time** with guardrails in your proxy. LangGuard can install them
-  for you (optional), or you can configure them by hand in the proxy `config.yaml`
+- **Enforce policies in real time** with guardrails in your proxy
+- **Set up the trace forwarding and the guardrails for you.** With the automatic setup, LangGuard
+  configures both on the proxy. With the manual setup, you configure both by hand. See
+  [Set up OpenTelemetry and guardrails](#set-up-opentelemetry-and-guardrails)
 
 The integration itself polls your proxy for its inventory. It does not pull traces from the proxy.
 Traces reach LangGuard only when you set up OpenTelemetry forwarding on the proxy.
@@ -27,8 +29,9 @@ Traces reach LangGuard only when you set up OpenTelemetry forwarding on the prox
 ## Prerequisites
 
 - A running LiteLLM proxy instance
-- A LiteLLM master key or virtual key. LangGuard uses the key as the proxy admin API bearer
-  only for the optional guardrail install. For that install, use a key with admin access.
+- A LiteLLM master key or virtual key. For the **automatic setup**, the key must have the proxy
+  admin role, because LangGuard uses it as the bearer token of the proxy admin API. For the
+  **manual setup**, LangGuard uses the key only to poll the proxy.
 - LangGuard admin role
 
 ## Setup
@@ -41,9 +44,9 @@ From your LiteLLM deployment:
 2. Copy your **master key** or a **virtual key** (it starts with `sk-`)
 
 LangGuard uses this key to poll the proxy for discovery. LangGuard uses it as the bearer token
-for the proxy admin API only when you select **Install LangGuard guardrails**. That install is
-optional. For the install, use a key with admin access. You can also
-[configure the guardrails by hand](#if-the-automatic-install-fails).
+for the proxy admin API only when you select the **Automatic** setup. For that setup, use a key
+with the admin role. With the **Manual** setup, you
+[configure the proxy by hand](#set-up-opentelemetry-and-guardrails).
 
 ### Step 2: Add Integration in LangGuard
 
@@ -57,8 +60,8 @@ optional. For the install, use a key with admin access. You can also
      [Proxy URL requirements](#proxy-url-requirements))
    - **Poll Interval (seconds)** (optional): How often LangGuard polls the proxy for
      discovery. The default is 300. The minimum is 30. Enter a whole number.
-   - **Install LangGuard guardrails on this LiteLLM proxy** (optional): Auto-install
-     real-time policy enforcement (see [Real-time guardrails](#real-time-guardrails))
+   - **OpenTelemetry and guardrails**: Select **Manual** (the default) or **Automatic**. See
+     [Set up OpenTelemetry and guardrails](#set-up-opentelemetry-and-guardrails)
 5. Click **Connect LiteLLM**
 
 The dialog has no separate **Test Connection** or **Save** button. When you click
@@ -66,16 +69,82 @@ The dialog has no separate **Test Connection** or **Save** button. When you clic
 the error and LangGuard does not save the integration. To test the connection again later,
 open the menu of the integration and select **Test Connection**.
 
-The dialog also has a collapsible **OpenTelemetry forwarding setup** section. See
-[Forward traces with OpenTelemetry](#forward-traces-with-opentelemetry).
+When you select **Manual**, the dialog shows the OpenTelemetry settings to copy, and links to
+the manual steps on this page.
+
+## Set up OpenTelemetry and guardrails
+
+LangGuard needs two things on your proxy: the trace forwarding (OpenTelemetry) and the
+guardrails. You choose how to set them up when you create the integration. The choice applies to
+both.
+
+| | Manual (default) | Automatic |
+|---|---|---|
+| Who changes the proxy | You | LangGuard |
+| Key that the proxy needs | Any key that LangGuard can poll with. LangGuard does not call the admin API. | A key with the proxy admin role |
+| Keys that LangGuard creates | None. You create the keys. | An `ingest` key for the traces and a `guardrail` key for the guardrails. Each lasts 90 days. |
+| Steps | [Manual setup of the trace forwarding](#manual-setup) and [Configure the guardrails by hand](#configure-the-guardrails-by-hand) | None |
+
+The choice applies when LangGuard creates the integration. LangGuard does not run the automatic
+setup again when you edit the integration. To change the choice, delete the integration and
+create it again.
+
+If the proxy refuses a part of the automatic setup, LangGuard still creates the integration. It
+then shows the **Finish the LangGuard setup** dialog with the reason and the manual steps for
+that part. The two parts are independent: one can work while the other fails.
 
 ## Forward traces with OpenTelemetry
 
-LiteLLM sends traces to LangGuard through its OpenTelemetry callback. Set it up on the proxy.
-The **OpenTelemetry forwarding setup** section of the LiteLLM dialog shows these settings with
-your LangGuard address filled in.
+LiteLLM sends traces to LangGuard through its OpenTelemetry (OTEL) callback. With the automatic
+setup, LangGuard turns it on. With the manual setup, you turn it on.
 
-1. Enable the OTEL callback in your LiteLLM `config.yaml`. LiteLLM reads this setting only from
+### Automatic setup
+
+When you select **Automatic**, LangGuard does these steps after it saves the integration:
+
+1. **Creates an API key** with these properties. It also makes sure that your LangGuard tenant
+   has the OTLP ingestion record that routes the traces.
+
+   | Property | Value |
+   |---|---|
+   | Name | `LiteLLM traces – <Connection Name>`. If the integration has no name, the name is `LiteLLM traces – LiteLLM`. |
+   | Scope | `ingest`. The proxy can send traces with this key and can do nothing else. |
+   | Lifetime | 90 days |
+
+2. **Reads the callbacks of the proxy** with `GET <Proxy Base URL>/get/config/callbacks`. If the
+   proxy has an OTEL callback already, LangGuard stops and changes nothing. A proxy has one OTEL
+   exporter, and an exporter that exists can send your traces to another system.
+
+3. **Turns on the callback and sets the exporter** with one request:
+   `POST <Proxy Base URL>/config/update`. The request adds `otel` to
+   `litellm_settings.success_callback`. The callbacks that the proxy has stay. It also sets the
+   six exporter settings that [the manual setup](#manual-setup) lists, as `environment_variables`.
+   The address is the application URL of your LangGuard deployment (the `APP_URL` setting), and
+   the key is the key from step 1. The proxy then exports its traces without a restart.
+
+LangGuard stores the ID of the key, the date when it expires, and whether the callback is on, in
+the integration.
+
+The `/config/update` call writes to the database of the proxy. It needs:
+
+- A proxy with a database (`STORE_MODEL_IN_DB=True`).
+- A key with the proxy admin role.
+- A setting that `config.yaml` does not set. LiteLLM refuses (HTTP 400) a change to a setting
+  that the file sets.
+
+LiteLLM does not list this call in its public API schema. It is the call that the LiteLLM admin
+interface uses. A new LiteLLM version can change it. If the proxy refuses, LangGuard shows the
+reason and the manual setup, with the new key in the snippet. The key stays valid.
+
+### Manual setup
+
+The **OpenTelemetry setup steps** in the LiteLLM dialog show these settings with your LangGuard
+address filled in.
+
+1. Create an ingest key. In LangGuard, go to **Settings > API keys**, select **Create Key**,
+   and select the scope **Ingest**. Copy the key. LangGuard shows it only once.
+
+2. Enable the OTEL callback in your LiteLLM `config.yaml`. LiteLLM reads this setting only from
    the file. It has no environment variable for it.
 
    ```yaml
@@ -83,9 +152,9 @@ your LangGuard address filled in.
      success_callback: ["otel"]
    ```
 
-2. Set the exporter settings. Use one of the two ways below. In both, replace
+3. Set the exporter settings. Use one of the two ways below. In both, replace
    `<your-langguard-address>` with the address you use to open LangGuard, and `YOUR_API_KEY`
-   with an ingest API key.
+   with the ingest key.
 
    **In `config.yaml`**, in an `environment_variables` block. You can add it to the same file as
    the callback:
@@ -113,12 +182,7 @@ your LangGuard address filled in.
    export OTEL_EXPORTER_OTLP_TRACES_HEADERS="Authorization=Bearer YOUR_API_KEY"
    ```
 
-3. Restart the LiteLLM proxy.
-
-:::note
-Configure these settings before the proxy starts. The LiteLLM admin API cannot apply callback
-changes at runtime, so LangGuard cannot set them for you.
-:::
+4. Restart the LiteLLM proxy.
 
 ## Proxy URL requirements
 
@@ -188,16 +252,16 @@ Beyond monitoring, LangGuard can **enforce policies on LiteLLM traffic in real t
 by installing guardrails into your LiteLLM proxy. This section describes what the install
 does and what the installed guardrails do.
 
-The automatic install is optional. If you do not select it, LangGuard does not create a
-guardrail key and does not change the guardrails of your proxy. You can also configure the
-guardrails by hand in the proxy `config.yaml`. LangGuard then does not call the proxy admin API
-to create them. See [Configure the guardrails by hand](#configure-the-guardrails-by-hand).
+The automatic install is part of the **Automatic** setup. If you select **Manual**, LangGuard
+does not create a guardrail key and does not change the guardrails of your proxy. You configure
+the guardrails by hand in the proxy `config.yaml`. LangGuard then does not call the proxy admin
+API. See [Configure the guardrails by hand](#configure-the-guardrails-by-hand).
 
 ### What the install does
 
 The install runs once, when LangGuard creates the integration, and only if you selected
-**Install LangGuard guardrails on this LiteLLM proxy**. It runs after LangGuard saves the
-integration. It does not run when you edit an integration.
+**Automatic**. It runs after LangGuard saves the integration. It does not run when you edit an
+integration. The [trace forwarding](#automatic-setup) runs after it, in the same create.
 
 1. **LangGuard creates an API key** with these properties:
 
@@ -209,7 +273,7 @@ integration. It does not run when you edit an integration.
 
    LangGuard stores the ID of the key, the date when it expires, the guardrail name prefix and the
    installed modes in the integration. To replace the key before it expires, see
-   [Renew the guardrail key](#renew-the-guardrail-key).
+   [Renew the keys](#renew-the-keys).
 
 2. **LangGuard sets the callback address.** It is the application URL of your LangGuard
    deployment (the `APP_URL` setting), followed by `/api/litellm`. The proxy must be able to
@@ -246,7 +310,7 @@ integration. It does not run when you edit an integration.
    | Result | What you see |
    |---|---|
    | At least one mode is installed and there is no failure | Nothing. LangGuard creates the integration. |
-   | A failure | The **Finish installing LangGuard guardrails** dialog. The modes that LangGuard installed before the failure stay on the proxy and use the new key. LangGuard does not remove them. The dialog lists them. The API key stays valid. |
+   | A failure | The **Finish the LangGuard setup** dialog. The modes that LangGuard installed before the failure stay on the proxy and use the new key. LangGuard does not remove them. The dialog lists them. The API key stays valid. |
    | LangGuard skipped every mode | The same dialog, with the reason `No guardrail modes could be installed`. |
    | LangGuard has an internal error, for example when it cannot create the key | Nothing. LangGuard creates the integration and installs no guardrails. |
 
@@ -312,7 +376,7 @@ page is not offered, and in Shadow mode it is, with one exception (see
 ### If the automatic install fails
 
 If LangGuard can't reach the LiteLLM admin API, or the API refuses the request, LangGuard still
-creates the integration. It then shows the **Finish installing LangGuard guardrails** dialog,
+creates the integration. It then shows the **Finish the LangGuard setup** dialog,
 which contains:
 
 - The reason the **Admin API push failed**. For an HTTP error, the reason is the status code
@@ -342,7 +406,8 @@ If the automatic install works, LangGuard shows no dialog and you do not need to
 
 ### Configure the guardrails by hand
 
-You can use the guardrails without the automatic install and without an admin key.
+You can use the guardrails with the **Manual** setup, without the automatic install and without an
+admin key.
 
 1. In LangGuard, go to **Settings > API keys** and select **Create Key**. Enter a name, select the
    scope **LiteLLM Guardrail**, and select an expiry (30 to 365 days). An expiry is required for
@@ -371,14 +436,17 @@ key, set it as `LANGGUARD_API_KEY`, restart the proxy and revoke the old key. Wh
 the guardrails cannot sign in to LangGuard, and `unreachable_fallback: fail_closed` makes LiteLLM
 block the calls that they check.
 
-### Renew the guardrail key
+### Renew the keys
 
-The key that the automatic install creates is valid for 90 days. The card of the integration
+The keys that the automatic setup creates are valid for 90 days. The card of the integration
 shows **Guardrail key expires** with the date. From 14 days before that date, the card shows a
-warning. After that date, the card shows that the key expired.
+warning. After that date, the card shows that the key expired. The guardrail key and the ingest
+key of the trace forwarding expire at the same time.
 
-To renew the key, select **Renew guardrail key** in the menu of the card or in the warning. You
-must have the admin role. LangGuard does these steps:
+To renew the keys, select **Renew keys** in the menu of the card or in the warning. You must
+have the admin role. LangGuard renews the guardrail key and the ingest key one after the other.
+
+For the guardrail key, LangGuard does these steps:
 
 1. Reads the guardrail list of the proxy. If it cannot, it stops. It creates no key and changes
    nothing.
@@ -389,28 +457,61 @@ must have the admin role. LangGuard does these steps:
 
 If a guardrail does not take the new key, LangGuard does not revoke the old key. Some guardrails
 then use the new key and the others use the old key. LangGuard shows the reason and the
-**Finish installing LangGuard guardrails** dialog with the new key. Set the new key on the
-guardrails that remain, or select **Renew guardrail key** again. If no guardrail takes the new
+**Finish the LangGuard setup** dialog with the new key. Set the new key on the
+guardrails that remain, or select **Renew keys** again. If no guardrail takes the new
 key, LangGuard revokes it.
+
+For the ingest key, LangGuard does these steps. It does them only if the automatic setup turned
+on the callback:
+
+1. Reads the callbacks of the proxy. If the proxy has no OTEL callback any more, or cannot be
+   read, LangGuard stops. It creates no key and changes nothing.
+2. Creates a new `ingest` key.
+3. Sets the exporter settings of the proxy again, with the new key (`POST <Proxy Base URL>/config/update`).
+   If the proxy refuses the settings, LangGuard revokes the new key and the old key stays valid.
+
+**Restart the proxy after you renew the keys.** LiteLLM creates its OTEL exporter once, and the
+running exporter keeps the old ingest key until the proxy restarts. For this reason, LangGuard
+does not revoke the old ingest key. It stays valid until its expiry date. After the restart, the
+proxy uses the new key. You can revoke the old key in **Settings > API keys** when the proxy has
+restarted. If the proxy does not restart before the old key expires, the proxy cannot send
+traces to LangGuard until it restarts.
+
+If one key renews and the other does not, LangGuard stores the key that renewed, and shows the
+reason for the other. Select **Renew keys** again.
 
 The renewal uses the **LiteLLM Virtual Key** of the integration as the bearer token of the proxy
 admin API. That key must still have admin access.
 
 ### Delete the integration
 
-When you delete a LiteLLM integration that has a guardrail key, LangGuard does these steps:
+When you delete a LiteLLM integration that the automatic setup configured, LangGuard does these
+steps:
 
 1. Reads the guardrail list of the proxy and deletes each LangGuard guardrail of the integration
    with `DELETE <Proxy Base URL>/guardrails/<id>`. It deletes only the guardrails with the names
    of the installed modes. It does not change other guardrails.
-2. Revokes the key.
+2. Revokes the guardrail key.
+3. If the automatic setup turned on the OTEL callback, removes it with
+   `POST <Proxy Base URL>/config/callback/delete`.
+4. Revokes the ingest key.
 
 If LangGuard cannot remove a guardrail, it still deletes the integration, but it does not revoke
-the key. LangGuard shows the names of the guardrails that stay on the proxy and the reason. The
-key stays valid, so the proxy does not block calls. Remove the guardrails from the proxy, then
+the guardrail key. LangGuard shows the names of the guardrails that stay on the proxy and the
+reason. The key stays valid, so the proxy does not block calls. Remove the guardrails from the
+proxy, then revoke the key in **Settings > API keys**.
+
+If LangGuard cannot remove the OTEL callback, it still deletes the integration, but it does not
+revoke the ingest key. LangGuard shows the reason. Remove the OTEL callback from the proxy, then
 revoke the key in **Settings > API keys**.
 
-An integration that has no guardrail key makes no change on the proxy when you delete it.
+The LiteLLM admin API cannot delete the exporter settings that the automatic setup stored in the
+database of the proxy. They stay there. Without the callback, nothing reads them. Without the key,
+they do not work.
+
+An integration that has no guardrail key and no ingest key makes no change on the proxy when you
+delete it. A key that the manual setup created by hand is not in the integration: revoke it in
+**Settings > API keys**.
 
 ## Troubleshooting
 
