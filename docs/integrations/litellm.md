@@ -72,21 +72,34 @@ LiteLLM sends traces to LangGuard through its OpenTelemetry callback. Set it up 
 The **OpenTelemetry forwarding setup** section of the LiteLLM dialog shows these settings with
 your LangGuard address filled in.
 
-1. Enable the OTEL callback in your LiteLLM `config.yaml`:
+1. Enable the OTEL callback in your LiteLLM `config.yaml`. LiteLLM reads this setting only from
+   the file. It has no environment variable for it.
 
    ```yaml
    litellm_settings:
      success_callback: ["otel"]
    ```
 
-   Or set it with an environment variable:
+2. Set the exporter settings. Use one of the two ways below. In both, replace
+   `<your-langguard-address>` with the address you use to open LangGuard, and `YOUR_API_KEY`
+   with an ingest API key.
 
-   ```bash
-   export LITELLM_CALLBACKS="otel"
+   **In `config.yaml`**, in an `environment_variables` block. You can add it to the same file as
+   the callback:
+
+   ```yaml
+   environment_variables:
+     OTEL_EXPORTER_OTLP_ENDPOINT: "https://<your-langguard-address>"
+     OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+     OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer YOUR_API_KEY"
+     OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "https://<your-langguard-address>/v1/traces"
+     OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: "http/protobuf"
+     OTEL_EXPORTER_OTLP_TRACES_HEADERS: "Authorization=Bearer YOUR_API_KEY"
    ```
 
-2. Set the exporter environment variables. Replace `<your-langguard-address>` with the address
-   you use to open LangGuard, and `YOUR_API_KEY` with an ingest API key:
+   The file then contains the ingest API key. Limit who can read it.
+
+   **As environment variables** of the proxy process:
 
    ```bash
    export OTEL_EXPORTER_OTLP_ENDPOINT="https://<your-langguard-address>"
