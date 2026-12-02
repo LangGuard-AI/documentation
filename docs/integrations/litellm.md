@@ -189,8 +189,7 @@ does and what the installed guardrails do.
 
 The install runs once, when LangGuard creates the integration, and only if you selected
 **Install LangGuard guardrails on this LiteLLM proxy**. It runs after LangGuard saves the
-integration. It does not run when you edit an integration, and LangGuard never runs it again for
-an integration.
+integration. It does not run when you edit an integration.
 
 1. **LangGuard creates an API key** with these properties:
 
@@ -221,19 +220,14 @@ an integration.
    | `litellm_params.default_on` | `true` |
    | `litellm_params.unreachable_fallback` | `fail_closed` |
 
-   LangGuard sends these requests through its outbound-request check. The proxy URL must use
-   `https://` and resolve to public addresses only, and LangGuard follows no redirects. This
-   check also applies on a private install. A proxy that does not pass the check makes the
-   install fail (see [If the automatic install fails](#if-the-automatic-install-fails)).
-
 4. **LangGuard reads each answer:**
 
    | Answer of the proxy | What LangGuard does |
    |---|---|
    | Success (HTTP 2xx) | Counts the mode as installed. |
-   | HTTP 500 with a message that contains `Unique constraint failed` and `guardrail_name` | Counts the mode as installed. A guardrail with this name exists already. LangGuard does not change it, so it keeps the key and the settings that it has. |
+   | HTTP 500 with a message that contains `Unique constraint failed` and `guardrail_name` | Counts the mode as installed. A guardrail with this name exists already. |
    | HTTP 400 with a message that contains `not in the supported event hooks` or `not a valid GuardrailEventHooks` | Skips the mode and goes on with the next mode. |
-   | Any other answer, a network error, a timeout, or a URL that does not pass the outbound-request check | Stops. LangGuard does not try the modes that remain. |
+   | Any other answer, a network error, or a timeout | Stops. LangGuard does not try the modes that remain. |
 
 5. **LangGuard shows the result:**
 
@@ -301,16 +295,6 @@ the mode too: in Enforce mode a server or tool set to **Block** on the MCP Enfor
 page is not offered, and in Shadow mode it is, with one exception (see
 [The AI Gateway tool list](/settings/enforcement-mode#the-ai-gateway-tool-list)).
 
-### Key lifetime and removal
-
-- **Expiry.** The API key expires 90 days after the install. After that, LangGuard answers every
-  callback with HTTP 401. The guardrails use `unreachable_fallback: fail_closed`, so a callback
-  that fails blocks the call. LangGuard has no step that renews the key or installs the
-  guardrails again.
-- **Delete the integration.** LangGuard revokes the API key. LangGuard does not contact the
-  proxy, so the guardrails stay on the proxy and their callbacks fail. Remove the guardrails in
-  LiteLLM.
-
 ### If the automatic install fails
 
 If LangGuard can't reach the LiteLLM admin API, or the API refuses the request, LangGuard still
@@ -323,11 +307,9 @@ which contains:
   [What the install does](#what-the-install-does). LangGuard shows it only once. Copy it now.
 - A **`config.yaml` snippet**.
 
-The snippet has the `pre_call` and `post_call` guardrails. For each guardrail it sets
-`guardrail`, `mode`, `api_base`, `unreachable_fallback: fail_closed`, and
-`api_key: os.environ/LANGGUARD_API_KEY`, with the same guardrail names as the automatic install.
-The snippet does not set `default_on`, which the automatic install sets to `true`, and it has no
-MCP guardrails.
+For each guardrail, the snippet sets `guardrail`, `mode`, `api_base`,
+`unreachable_fallback: fail_closed`, and `api_key: os.environ/LANGGUARD_API_KEY`. The guardrail
+names are the same as in the automatic install.
 
 To finish the install by hand:
 
@@ -335,9 +317,6 @@ To finish the install by hand:
 2. Paste the snippet into the `config.yaml` of the proxy, under a top-level `guardrails:` key.
    The snippet already contains the callback address.
 3. Restart the proxy.
-
-If the failure came after LangGuard installed some modes, the proxy already has guardrails with
-the names that the snippet uses.
 
 If the automatic install works, LangGuard shows no dialog and you do not need to do anything more.
 
