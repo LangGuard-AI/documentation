@@ -89,6 +89,7 @@ const sidebars: SidebarsConfig = {
         'settings/arbiter-deployment',
         'settings/webhooks',
         'settings/slack',
+        'settings/teams',
         'settings/custom-checks',
         'settings/tags',
         'settings/audit-log',

@@ -29,7 +29,7 @@ Webhooks deliver HTTP POST requests to your configured endpoints whenever specif
 1. Navigate to **Settings > Webhooks**
 2. Click **Add Webhook**
 3. Configure the webhook:
-   - **Destination type** — Webhook, PagerDuty, Slack or Email (see [Destination types](#destination-types))
+   - **Destination type** — Webhook, PagerDuty, Slack, Microsoft Teams or Email (see [Destination types](#destination-types))
    - **URL** — The HTTPS endpoint to receive events
    - **Secret** — A shared secret for verifying webhook signatures
    - **Events** — Select which event types to subscribe to
@@ -42,7 +42,27 @@ Webhooks deliver HTTP POST requests to your configured endpoints whenever specif
 | **Webhook (HTTP)** | An HTTP POST of the JSON payload to your HTTPS endpoint. |
 | **PagerDuty** | An event to PagerDuty Events API v2, with your routing key. |
 | **Slack (alert channel)** | A message to a Slack channel, with an incoming-webhook URL. |
+| **Microsoft Teams (alert channel)** | A card in a Microsoft Teams channel, with a Workflows webhook URL. See [Microsoft Teams destination](#microsoft-teams-destination). |
 | **Email** | An email to the recipients of the destination. See [Email destination](#email-destination). |
+
+### Microsoft Teams destination {#microsoft-teams-destination}
+
+A Microsoft Teams destination posts each event as a card to a Teams channel through a
+Teams Workflows webhook. It needs no app registration and no inbound access to
+LangGuard.
+
+1. In Teams, add the Workflows template **Send webhook alerts to a channel** to the
+   channel. Copy the URL that the workflow gives you.
+2. In LangGuard, add a destination and set **Destination Type** to
+   **Microsoft Teams (alert channel)**.
+3. Paste the URL into **Workflows webhook URL**. The URL must be an `https` address
+   on a `logic.azure.com`, `logic.azure.us`, `powerplatform.com` or
+   `powerplatform.us` host.
+4. Click **Send test alert**, then save.
+
+The destination is one-way. Its cards have a button that opens LangGuard. It cannot
+approve or deny a request. To approve and deny in Teams, set up the
+[LangGuard app for Teams](/settings/teams).
 
 ### Email destination {#email-destination}
 
@@ -136,9 +156,9 @@ JSON-RPC 2.0 message with one of two methods:
 - `identities` has the ID, the display name and the class of each bound identity. The
   identity keys (email addresses, API key IDs, device IDs) are never sent.
 - `quarantine.url` opens the agent in LangGuard. The link needs a sign-in.
-- `placed_via` is `ui`, `api`, `mcp`, `slack` or `approval`. `released_via` and
+- `placed_via` is `ui`, `api`, `mcp`, `slack`, `teams` or `approval`. `released_via` and
   `surface` (the surface of the change that sent the event) can also be `expiry`.
-- `actor.type` is `user`, `api_key`, `slack_user` or `system`.
+- `actor.type` is `user`, `api_key`, `slack_user`, `teams_user` or `system`.
 - An update sends `langguard.agent.quarantined` again for the same `quarantine.id`, so
   your system always has the current reason and expiry.
 

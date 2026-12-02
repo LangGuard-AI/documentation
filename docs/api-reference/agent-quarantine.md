@@ -59,16 +59,16 @@ route it gets HTTP 403 with the message `This API key may only be used to quaran
 | `status` | string | `active` or `released` |
 | `reason` | string | Why the agent is quarantined |
 | `placedAt` | string | When the quarantine started |
-| `placedByType` | string | `user`, `api_key`, `slack_user` or `system` |
-| `placedById` | string | ID of the user, of the API key, of the LangGuard user linked to the Slack user, or of the system actor |
-| `placedByName` | string or null | Display name of the actor: the user name (else the e-mail) for `user` and `slack_user`, the key name for `api_key`. `null` for `system` and when LangGuard cannot find the actor. LangGuard reads it for each response. It is not stored. |
-| `placedVia` | string | `ui`, `api`, `mcp`, `slack` or `approval` |
+| `placedByType` | string | `user`, `api_key`, `slack_user`, `teams_user` or `system` |
+| `placedById` | string | ID of the user, of the API key, of the LangGuard user linked to the Slack user or the Microsoft Teams user, or of the system actor |
+| `placedByName` | string or null | Display name of the actor: the user name (else the e-mail) for `user`, `slack_user` and `teams_user`, the key name for `api_key`. `null` for `system` and when LangGuard cannot find the actor. LangGuard reads it for each response. It is not stored. |
+| `placedVia` | string | `ui`, `api`, `mcp`, `slack`, `teams` or `approval` |
 | `expiresAt` | string or null | Automatic release time. `null` means until released. |
 | `releasedAt` | string or null | When the quarantine was released |
 | `releasedByType` | string or null | As `placedByType` |
 | `releasedById` | string or null | As `placedById` |
 | `releasedByName` | string or null | As `placedByName`, for the actor that released the quarantine. `null` while the quarantine is active. |
-| `releasedVia` | string or null | `ui`, `api`, `mcp`, `slack`, `approval` or `expiry` |
+| `releasedVia` | string or null | `ui`, `api`, `mcp`, `slack`, `teams`, `approval` or `expiry` |
 | `releaseNote` | string or null | The note of the release |
 | `revision` | integer | Increases on each change |
 | `blockedCount` | integer | Blocked calls. LangGuard updates it every 30 seconds. |
