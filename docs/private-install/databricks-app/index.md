@@ -4,6 +4,8 @@ title: Databricks App
 description: Run LangGuard natively inside your Databricks workspace — install, AI Gateway enforcement, and where your data lives in Unity Catalog
 ---
 
+import {AgentInstallPrompt} from '@/components/AgentInstallPrompt';
+
 # LangGuard on Databricks
 
 LangGuard can be deployed **natively inside your own Databricks workspace** as a
@@ -12,6 +14,8 @@ mode LangGuard runs entirely on your Databricks compute, stores all of its data 
 **your** Unity Catalog and Lakebase Postgres, and governs the agents and model
 endpoints running in your workspace — **no data ever leaves your Databricks
 account**.
+
+<AgentInstallPrompt platform="Databricks App" />
 
 This is different from the [Databricks *integration*](/integrations/databricks)
 for the LangGuard SaaS, which forwards activity from a Databricks workspace to the

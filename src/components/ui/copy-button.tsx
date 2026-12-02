@@ -57,9 +57,10 @@ const SVG_PROPS: ComponentProps<'svg'> = {
 // and fade done in CSS, which keeps Motion's renderer off every doc route.
 export function CopyButton({
   value,
+  label,
   className,
   ...props
-}: ComponentProps<'button'> & {value: string}) {
+}: ComponentProps<'button'> & {value: string; label?: string}) {
   const [hasCopied, setHasCopied] = useState(false);
 
   useEffect(() => {
@@ -71,8 +72,10 @@ export function CopyButton({
   return (
     <button
       type="button"
-      title="Copy"
-      aria-label={hasCopied ? 'Copied to clipboard' : 'Copy to clipboard'}
+      title={label ? undefined : 'Copy'}
+      aria-label={
+        label ? undefined : hasCopied ? 'Copied to clipboard' : 'Copy to clipboard'
+      }
       data-copied={hasCopied}
       data-slot="copy-button"
       className={cn('clean-btn touch-manipulation', className)}
@@ -100,6 +103,7 @@ export function CopyButton({
           </svg>
         </span>
       </span>
+      {label && <span>{hasCopied ? 'Copied' : label}</span>}
     </button>
   );
 }

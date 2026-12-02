@@ -16,6 +16,9 @@ export default function tailwindPlugin(): Plugin {
     },
     configureWebpack: () => ({
       resolve: {alias: {'@': path.resolve(__dirname, '..')}},
+      // `!!file?raw` imports a file as a string with the bundler's built-in
+      // asset type, so the site needs no raw-loader dependency.
+      module: {rules: [{resourceQuery: /raw/, type: 'asset/source'}]},
     }),
   };
 }
