@@ -57,9 +57,10 @@ const SVG_PROPS: ComponentProps<'svg'> = {
 // and fade done in CSS, which keeps Motion's renderer off every doc route.
 export function CopyButton({
   value,
+  label,
   className,
   ...props
-}: ComponentProps<'button'> & {value: string}) {
+}: ComponentProps<'button'> & {value: string; label?: string}) {
   const [hasCopied, setHasCopied] = useState(false);
 
   useEffect(() => {
@@ -68,38 +69,50 @@ export function CopyButton({
     return () => clearTimeout(timer);
   }, [hasCopied]);
 
+  const status = (
+    <span aria-atomic="true" aria-live="polite" className="sr-only">
+      {hasCopied ? 'Copied' : ''}
+    </span>
+  );
+
+  // A labeled button's visible text already says Copied; a live region inside
+  // it would make the accessible name "Copied Copied".
   return (
-    <button
-      type="button"
-      title="Copy"
-      aria-label={hasCopied ? 'Copied to clipboard' : 'Copy to clipboard'}
-      data-copied={hasCopied}
-      data-slot="copy-button"
-      className={cn('clean-btn touch-manipulation', className)}
-      onClick={async () => {
-        if (await copyToClipboard(value)) setHasCopied(true);
-      }}
-      {...props}
-    >
-      <span aria-atomic="true" aria-live="polite" className="sr-only">
-        {hasCopied ? 'Copied' : ''}
-      </span>
-      <span
-        aria-hidden="true"
-        className="relative inline-flex size-4 items-center justify-center"
+    <>
+      <button
+        type="button"
+        title={label ? undefined : 'Copy'}
+        aria-label={
+          label ? undefined : hasCopied ? 'Copied to clipboard' : 'Copy to clipboard'
+        }
+        data-copied={hasCopied}
+        data-slot="copy-button"
+        className={cn('clean-btn touch-manipulation', className)}
+        onClick={async () => {
+          if (await copyToClipboard(value)) setHasCopied(true);
+        }}
+        {...props}
       >
-        <span className={cn(ICON, hasCopied ? ICON_HIDDEN : ICON_SHOWN)}>
-          <svg {...SVG_PROPS}>
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
+        {!label && status}
+        <span
+          aria-hidden="true"
+          className="relative inline-flex size-4 items-center justify-center"
+        >
+          <span className={cn(ICON, hasCopied ? ICON_HIDDEN : ICON_SHOWN)}>
+            <svg {...SVG_PROPS}>
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </span>
+          <span className={cn(ICON, hasCopied ? ICON_SHOWN : ICON_HIDDEN)}>
+            <svg {...SVG_PROPS}>
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
         </span>
-        <span className={cn(ICON, hasCopied ? ICON_SHOWN : ICON_HIDDEN)}>
-          <svg {...SVG_PROPS}>
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-        </span>
-      </span>
-    </button>
+        {label && <span>{hasCopied ? 'Copied' : label}</span>}
+      </button>
+      {label && status}
+    </>
   );
 }

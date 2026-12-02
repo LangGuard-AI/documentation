@@ -4,6 +4,8 @@ title: Generic Cluster (Helm)
 description: Install LangGuard with Helm into a Kubernetes cluster that you operate, with a PostgreSQL server that you operate
 ---
 
+import {AgentInstallPrompt} from '@/components/AgentInstallPrompt';
+
 # LangGuard on a Kubernetes cluster
 
 You can install LangGuard with **Helm** into a Kubernetes cluster. LangGuard keeps its
@@ -13,6 +15,8 @@ you operate them.
 You prepare the cluster and the database with your own tools. The
 [Requirements](/private-install/helm/requirements) page tells you what each one must
 provide. The Helm chart then installs LangGuard into the cluster.
+
+<AgentInstallPrompt platform="Generic Cluster (Helm)" />
 
 This section applies to all Kubernetes clusters. For an AKS cluster with Azure Database
 for PostgreSQL and Azure OpenAI, the [Azure](/private-install/azure) section gives the

@@ -4,6 +4,8 @@ title: Azure
 description: Install LangGuard with Helm into an AKS cluster that you operate, with Azure Database for PostgreSQL and Azure OpenAI
 ---
 
+import {AgentInstallPrompt} from '@/components/AgentInstallPrompt';
+
 # LangGuard on Azure
 
 You can install LangGuard with **Helm** into an Azure Kubernetes Service (AKS) cluster that
@@ -14,6 +16,8 @@ and you operate them.
 You create the Azure resources with your own tools. The
 [Requirements](/private-install/azure/requirements) page tells you what each resource must
 provide. The Helm chart then installs LangGuard into the cluster.
+
+<AgentInstallPrompt platform="Azure" />
 
 The Azure install is a [Generic Cluster (Helm)](/private-install/helm) install. That
 section describes the installer bundle, the architecture and the general behaviour of the
