@@ -24,7 +24,7 @@ export function AgentInstallPrompt({platform}: {platform?: string}) {
       <CopyButton
         value={text}
         label="Copy agent prompt"
-        className="hover-elevate mt-3 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-(--lg-primary-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-0 sm:py-1.5"
+        className="hover-elevate mt-3 inline-flex min-h-11 items-center gap-2 rounded-md [background:var(--lg-cta)] shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_1px_2px_rgb(0_0_0/0.12)] px-3 py-2.5 text-sm font-semibold text-(--lg-cta-foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-0 sm:py-1.5"
       />
       <p className="mt-2 mb-0 text-sm text-muted-foreground">
         {platform
