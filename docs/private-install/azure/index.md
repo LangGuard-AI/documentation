@@ -13,11 +13,11 @@ you operate. LangGuard keeps its data in Azure Database for PostgreSQL flexible 
 uses Azure OpenAI for its own AI features. All of the resources are in your subscription,
 and you operate them.
 
-<AgentInstallPrompt platform="Azure" />
-
 You create the Azure resources with your own tools. The
 [Requirements](/private-install/azure/requirements) page tells you what each resource must
 provide. The Helm chart then installs LangGuard into the cluster.
+
+<AgentInstallPrompt platform="Azure" />
 
 The Azure install is a [Generic Cluster (Helm)](/private-install/helm) install. That
 section describes the installer bundle, the architecture and the general behaviour of the

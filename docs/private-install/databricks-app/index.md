@@ -15,8 +15,6 @@ mode LangGuard runs entirely on your Databricks compute, stores all of its data 
 endpoints running in your workspace — **no data ever leaves your Databricks
 account**.
 
-<AgentInstallPrompt platform="Databricks App" />
-
 This is different from the [Databricks *integration*](/integrations/databricks)
 for the LangGuard SaaS, which forwards activity from a Databricks workspace to the
 hosted LangGuard service. If you need full data residency, the Databricks App is
@@ -26,6 +24,8 @@ the right choice.
 A Databricks App deployment serves **one** tenant — your workspace. There is no
 multi-tenant routing; the app is provisioned, secured, and billed per workspace.
 :::
+
+<AgentInstallPrompt platform="Databricks App" />
 
 ## Why run LangGuard as a Databricks App
 
