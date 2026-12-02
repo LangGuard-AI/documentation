@@ -27,7 +27,7 @@ To connect an integration:
 | Platform | What You'll Need |
 |----------|------------------|
 | [OpenRouter](/integrations/openrouter) | API Key |
-| [LiteLLM](/integrations/litellm) | Proxy URL, API Key |
+| [LiteLLM](/integrations/litellm) | Proxy Base URL, master or virtual key |
 | [Cloudflare](/integrations/cloudflare) | Account ID, API Token |
 
 ### AI Platforms
@@ -80,9 +80,14 @@ AI gateways proxy LLM traffic through a central point, making them a convenient 
 
 1. Click **Add Integration** > **AI Gateways** > **LiteLLM**
 2. Enter:
-   - **Proxy URL**: Your LiteLLM proxy endpoint
-   - **API Key**: Your LiteLLM master key
-3. Click **Test Connection**, then **Save**
+   - **LiteLLM Virtual Key**: Your LiteLLM master key or virtual key
+   - **Proxy Base URL**: Your LiteLLM proxy endpoint
+3. Click **Connect LiteLLM**. LangGuard tests the connection before it saves the integration.
+
+LangGuard polls the proxy for MCP servers, tools, and identities. To receive traces, set up
+OpenTelemetry forwarding on the proxy. See the
+[LiteLLM integration](/integrations/litellm#forward-traces-with-opentelemetry) for this and the
+optional settings.
 
 ### Cloudflare AI Gateway
 
