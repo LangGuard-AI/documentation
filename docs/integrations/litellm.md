@@ -191,7 +191,7 @@ does and what the installed guardrails do.
 The automatic install is optional. If you do not select it, LangGuard does not create a
 guardrail key and does not change the guardrails of your proxy. You can also configure the
 guardrails by hand in the proxy `config.yaml`. LangGuard then does not call the proxy admin API
-to create them. See [If the automatic install fails](#if-the-automatic-install-fails).
+to create them. See [Configure the guardrails by hand](#configure-the-guardrails-by-hand).
 
 ### What the install does
 
@@ -207,7 +207,9 @@ integration. It does not run when you edit an integration.
    | Scope | `guardrail`. This scope is for the guardrail callback. It is not an admin scope. |
    | Lifetime | 90 days |
 
-   LangGuard stores the ID of the key in the integration.
+   LangGuard stores the ID of the key, the date when it expires, the guardrail name prefix and the
+   installed modes in the integration. To replace the key before it expires, see
+   [Renew the guardrail key](#renew-the-guardrail-key).
 
 2. **LangGuard sets the callback address.** It is the application URL of your LangGuard
    deployment (the `APP_URL` setting), followed by `/api/litellm`. The proxy must be able to
@@ -216,7 +218,9 @@ integration. It does not run when you edit an integration.
 3. **LangGuard sends one request to the proxy for each mode**, in this order: `pre_call`,
    `post_call`, `pre_mcp_call`, `post_mcp_call`. Each request is `POST <Proxy Base URL>/guardrails`.
    It uses the **LiteLLM Virtual Key** as the bearer token and has a timeout of 15 seconds.
-   Each request creates one guardrail with these settings:
+   The [Proxy URL requirements](#proxy-url-requirements) apply to these requests too: on a
+   private install they accept `http://` and private addresses. Each request creates one
+   guardrail with these settings:
 
    | Setting | Value |
    |---|---|
@@ -233,7 +237,7 @@ integration. It does not run when you edit an integration.
    | Answer of the proxy | What LangGuard does |
    |---|---|
    | Success (HTTP 2xx) | Counts the mode as installed. |
-   | HTTP 500 with a message that contains `Unique constraint failed` and `guardrail_name` | Counts the mode as installed. A guardrail with this name exists already. |
+   | HTTP 500 with a message that contains `Unique constraint failed` and `guardrail_name` | A guardrail with this name exists already. LangGuard reads the guardrail list (`GET <Proxy Base URL>/v2/guardrails/list`) and updates the guardrail (`PUT <Proxy Base URL>/guardrails/<id>`) with the new key and the settings above. It counts the mode as installed when the update succeeds. If the list or the update fails, LangGuard stops. |
    | HTTP 400 with a message that contains `not in the supported event hooks` or `not a valid GuardrailEventHooks` | Skips the mode and goes on with the next mode. |
    | Any other answer, a network error, or a timeout | Stops. LangGuard does not try the modes that remain. |
 
@@ -242,7 +246,7 @@ integration. It does not run when you edit an integration.
    | Result | What you see |
    |---|---|
    | At least one mode is installed and there is no failure | Nothing. LangGuard creates the integration. |
-   | A failure | The **Finish installing LangGuard guardrails** dialog. The modes that LangGuard installed before the failure stay on the proxy. LangGuard does not remove them. The API key stays valid. |
+   | A failure | The **Finish installing LangGuard guardrails** dialog. The modes that LangGuard installed before the failure stay on the proxy and use the new key. LangGuard does not remove them. The dialog lists them. The API key stays valid. |
    | LangGuard skipped every mode | The same dialog, with the reason `No guardrail modes could be installed`. |
    | LangGuard has an internal error, for example when it cannot create the key | Nothing. LangGuard creates the integration and installs no guardrails. |
 
@@ -317,9 +321,14 @@ which contains:
   [What the install does](#what-the-install-does). LangGuard shows it only once. Copy it now.
 - A **`config.yaml` snippet**.
 
-For each guardrail, the snippet sets `guardrail`, `mode`, `api_base`,
+For each guardrail, the snippet sets `guardrail`, `mode`, `api_base`, `default_on: true`,
 `unreachable_fallback: fail_closed`, and `api_key: os.environ/LANGGUARD_API_KEY`. The guardrail
-names are the same as in the automatic install.
+names are the same as in the automatic install. The snippet contains only the modes that the
+proxy does not have yet and that its LiteLLM version supports. If no mode remains, it contains all
+four modes.
+
+The MCP guardrails need a LiteLLM version that supports them. A version without that support
+logs an error and starts without them.
 
 To finish the install by hand, edit the proxy yourself. LangGuard does not need an admin key
 for this:
@@ -330,6 +339,78 @@ for this:
 3. Restart the proxy.
 
 If the automatic install works, LangGuard shows no dialog and you do not need to do anything more.
+
+### Configure the guardrails by hand
+
+You can use the guardrails without the automatic install and without an admin key.
+
+1. In LangGuard, go to **Settings > API keys** and select **Create Key**. Enter a name, select the
+   scope **LiteLLM Guardrail**, and select an expiry (30 to 365 days). An expiry is required for
+   this scope. Copy the key. LangGuard shows it only once.
+2. Set the key as `LANGGUARD_API_KEY` in the environment of your LiteLLM proxy.
+3. Add the guardrails to the `config.yaml` of the proxy, under a top-level `guardrails:` key.
+   Add one entry for each mode (`pre_call`, `post_call`, `pre_mcp_call`, `post_mcp_call`).
+   Replace `<your-langguard-address>` with the application URL of your LangGuard deployment:
+
+   ```yaml
+   guardrails:
+     - guardrail_name: "langguard-pre_call"
+       litellm_params:
+         guardrail: generic_guardrail_api
+         mode: pre_call
+         api_base: "https://<your-langguard-address>/api/litellm"
+         api_key: os.environ/LANGGUARD_API_KEY
+         default_on: true
+         unreachable_fallback: fail_closed
+   ```
+
+4. Restart the proxy.
+
+LangGuard does not renew a key that you create by hand. Before the key expires, create a new
+key, set it as `LANGGUARD_API_KEY`, restart the proxy and revoke the old key. When a key expires,
+the guardrails cannot sign in to LangGuard, and `unreachable_fallback: fail_closed` makes LiteLLM
+block the calls that they check.
+
+### Renew the guardrail key
+
+The key that the automatic install creates is valid for 90 days. The card of the integration
+shows **Guardrail key expires** with the date. From 14 days before that date, the card shows a
+warning. After that date, the card shows that the key expired.
+
+To renew the key, select **Renew guardrail key** in the menu of the card or in the warning. You
+must have the admin role. LangGuard does these steps:
+
+1. Reads the guardrail list of the proxy. If it cannot, it stops. It creates no key and changes
+   nothing.
+2. Creates a new key with the same properties as in [What the install does](#what-the-install-does).
+3. Puts the new key on each LangGuard guardrail that the proxy has. A mode of the integration
+   that the proxy no longer has is created again.
+4. Revokes the old key.
+
+If a guardrail does not take the new key, LangGuard does not revoke the old key. Some guardrails
+then use the new key and the others use the old key. LangGuard shows the reason and the
+**Finish installing LangGuard guardrails** dialog with the new key. Set the new key on the
+guardrails that remain, or select **Renew guardrail key** again. If no guardrail takes the new
+key, LangGuard revokes it.
+
+The renewal uses the **LiteLLM Virtual Key** of the integration as the bearer token of the proxy
+admin API. That key must still have admin access.
+
+### Delete the integration
+
+When you delete a LiteLLM integration that has a guardrail key, LangGuard does these steps:
+
+1. Reads the guardrail list of the proxy and deletes each LangGuard guardrail of the integration
+   with `DELETE <Proxy Base URL>/guardrails/<id>`. It deletes only the guardrails with the names
+   of the installed modes. It does not change other guardrails.
+2. Revokes the key.
+
+If LangGuard cannot remove a guardrail, it still deletes the integration, but it does not revoke
+the key. LangGuard shows the names of the guardrails that stay on the proxy and the reason. The
+key stays valid, so the proxy does not block calls. Remove the guardrails from the proxy, then
+revoke the key in **Settings > API keys**.
+
+An integration that has no guardrail key makes no change on the proxy when you delete it.
 
 ## Troubleshooting
 
