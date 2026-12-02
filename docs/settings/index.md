@@ -49,6 +49,11 @@ Get approval requests in Slack, and quarantine or release agents with the `/lang
 
 ---
 
+### [Microsoft Teams](/settings/teams)
+Get approval requests in Microsoft Teams, and quarantine or release agents with commands.
+
+---
+
 ### [Custom Checks](/settings/custom-checks)
 Reusable Rego checks that gate workflow lifecycle stages.
 
