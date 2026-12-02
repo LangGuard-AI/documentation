@@ -18,7 +18,8 @@ The LiteLLM integration enables LangGuard to:
 - **Track usage per model and provider** across your organization
 - **Capture request/response data** for policy evaluation
 - **Analyze costs and performance** across models
-- **Enforce policies in real time** by auto-installing guardrails into your proxy
+- **Enforce policies in real time** with guardrails in your proxy. LangGuard can install them
+  for you (optional), or you can configure them by hand in the proxy `config.yaml`
 
 The integration itself polls your proxy for its inventory. It does not pull traces from the proxy.
 Traces reach LangGuard only when you set up OpenTelemetry forwarding on the proxy.
@@ -26,7 +27,8 @@ Traces reach LangGuard only when you set up OpenTelemetry forwarding on the prox
 ## Prerequisites
 
 - A running LiteLLM proxy instance
-- A LiteLLM master key or virtual key. To install guardrails, use a key with admin access to the proxy.
+- A LiteLLM master key or virtual key. LangGuard uses the key as the proxy admin API bearer
+  only for the optional guardrail install. For that install, use a key with admin access.
 - LangGuard admin role
 
 ## Setup
@@ -38,9 +40,10 @@ From your LiteLLM deployment:
 1. Locate the base URL of your proxy (e.g., `https://litellm.yourcompany.com`)
 2. Copy your **master key** or a **virtual key** (it starts with `sk-`)
 
-LangGuard uses this key to poll the proxy for discovery. If you select **Install LangGuard
-guardrails**, LangGuard also uses it as the bearer token for the proxy admin API, so use a
-key with admin access in that case.
+LangGuard uses this key to poll the proxy for discovery. LangGuard uses it as the bearer token
+for the proxy admin API only when you select **Install LangGuard guardrails**. That install is
+optional. For the install, use a key with admin access. You can also
+[configure the guardrails by hand](#if-the-automatic-install-fails).
 
 ### Step 2: Add Integration in LangGuard
 
@@ -185,6 +188,11 @@ Beyond monitoring, LangGuard can **enforce policies on LiteLLM traffic in real t
 by installing guardrails into your LiteLLM proxy. This section describes what the install
 does and what the installed guardrails do.
 
+The automatic install is optional. If you do not select it, LangGuard does not create a
+guardrail key and does not change the guardrails of your proxy. You can also configure the
+guardrails by hand in the proxy `config.yaml`. LangGuard then does not call the proxy admin API
+to create them. See [If the automatic install fails](#if-the-automatic-install-fails).
+
 ### What the install does
 
 The install runs once, when LangGuard creates the integration, and only if you selected
@@ -241,7 +249,9 @@ integration. It does not run when you edit an integration.
 ### What the guardrails do on each call
 
 The proxy sends each call to `<application URL>/api/litellm/beta/litellm_basic_guardrail_api`.
-LangGuard handles the call in this order:
+The `api_base` of each guardrail ends with `/api/litellm`. LiteLLM adds
+`/beta/litellm_basic_guardrail_api` to it, so you do not enter that part. LangGuard handles the
+call in this order:
 
 1. **Authentication.** LangGuard reads the key from the `Authorization: Bearer` header or the
    `x-api-key` header. It answers HTTP 401 if the key is missing, does not start with `lgr_`, is
@@ -311,7 +321,8 @@ For each guardrail, the snippet sets `guardrail`, `mode`, `api_base`,
 `unreachable_fallback: fail_closed`, and `api_key: os.environ/LANGGUARD_API_KEY`. The guardrail
 names are the same as in the automatic install.
 
-To finish the install by hand:
+To finish the install by hand, edit the proxy yourself. LangGuard does not need an admin key
+for this:
 
 1. Set the key as `LANGGUARD_API_KEY` in the environment of your LiteLLM proxy.
 2. Paste the snippet into the `config.yaml` of the proxy, under a top-level `guardrails:` key.
