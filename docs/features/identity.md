@@ -34,7 +34,7 @@ Every trace is attributed to a caller and classified as one of:
 ## Enrichment from your identity provider
 
 Connecting [Microsoft Entra ID](/integrations/entra-id),
-[Google Workspace](/integrations/google-workspace) or [Ping Identity](/integrations/ping-identity) **enriches** discovered
+[Google Workspace](/integrations/google-workspace), [Ping Identity](/integrations/ping-identity) or [Okta](/integrations/okta) **enriches** discovered
 identities with directory data — department, account status, and service-principal
 metadata. Policies use this enrichment to make decisions.
 

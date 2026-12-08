@@ -24,7 +24,7 @@ LangGuard connects to a wide range of platforms organized by category:
 
 **Coding Agents**: Cursor, Claude Code, OpenCode
 
-**Identity Platforms**: Microsoft Entra ID, Google Workspace, Ping Identity
+**Identity Platforms**: Microsoft Entra ID, Google Workspace, Ping Identity, Okta
 
 See the [Integrations Overview](/integrations) for the full list including upcoming integrations.
 

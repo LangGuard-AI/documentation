@@ -58,6 +58,7 @@ const sidebars: SidebarsConfig = {
         'integrations/entra-id',
         'integrations/google-workspace',
         'integrations/ping-identity',
+        'integrations/okta',
       ],
     },
     {

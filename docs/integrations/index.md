@@ -62,6 +62,7 @@ LangGuard integrates with AI platforms, frameworks, coding agents, and identity 
 | [Microsoft Entra ID](/integrations/entra-id) | Identity governance and user enrichment | ✓ Available |
 | [Google Workspace](/integrations/google-workspace) | Identity governance and user enrichment | ✓ Available |
 | [Ping Identity](/integrations/ping-identity) | Identity governance and user enrichment | ✓ Available |
+| [Okta](/integrations/okta) | Identity governance and user enrichment | ✓ Available |
 
 ### Network Discovery
 
@@ -210,6 +211,7 @@ See [Integration Issues](/troubleshooting/integration-issues) for detailed help.
 - [Microsoft Entra ID](/integrations/entra-id) - Identity governance and user enrichment
 - [Google Workspace](/integrations/google-workspace) - Identity governance and user enrichment
 - [Ping Identity](/integrations/ping-identity) - Identity governance and user enrichment
+- [Okta](/integrations/okta) - Identity governance and user enrichment
 
 ---
 
