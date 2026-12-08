@@ -61,6 +61,7 @@ To connect an integration:
 |----------|------------------|
 | [Microsoft Entra ID](/integrations/entra-id) | Tenant ID, Client ID, Client Secret |
 | [Google Workspace](/integrations/google-workspace) | Service account credentials |
+| [Ping Identity](/integrations/ping-identity) | Region, Environment ID, Worker application Client ID and Client Secret |
 
 See the [Integrations Overview](/integrations) for the full list of supported and upcoming platforms.
 
@@ -211,6 +212,15 @@ Identity platform integrations enrich LangGuard data with user and group informa
 2. Upload your **service account credentials** JSON file
 3. Enter the **admin email** for domain-wide delegation
 4. Click **Test Connection**, then **Save**
+
+### Ping Identity
+
+1. Click **Add Integration** > **Identity Platforms** > **Ping Identity**
+2. Select the **Region** and enter the **Environment ID**
+3. Enter the **Client ID** and **Client Secret** of a PingOne Worker application with the **Identity Data Read Only** role
+4. Click **Test Connection**, then **Save**
+
+See [Ping Identity](/integrations/ping-identity) for the Worker application and role setup.
 
 ---
 
