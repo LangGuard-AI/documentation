@@ -95,8 +95,8 @@ LangGuard matches users from Entra ID to AI activity by:
 2. Resolving API keys to their associated users
 3. Enriching the Discovery view with user and department context
 
-The synced **department** flows into entity [system tags](/settings/tags#system-tags),
-powering the business-unit grouping in [Discovery](/features/discovery). Account
+The synced **department** shows in the **Directory** details of each person in the
+[Data Catalog](/features/data-catalog), and in the user card of a trace. Account
 status and service-principal metadata feed [Identity Governance](/features/identity)
 and the Non-Human Identity policy.
 
