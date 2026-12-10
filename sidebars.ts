@@ -54,6 +54,7 @@ const sidebars: SidebarsConfig = {
         'integrations/aws-agentcore-inference',
         'integrations/cursor',
         'integrations/claude-code',
+        'integrations/codex',
         'integrations/opencode',
         'integrations/entra-id',
         'integrations/google-workspace',
