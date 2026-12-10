@@ -48,8 +48,9 @@ policy validates that NHIs are properly governed. It flags an NHI that:
 - is missing or has an empty `service_principal_type`, or
 - maps to a **disabled** account in the identity provider.
 
-It requires the Entra ID integration for enrichment data and skips development-stage
-entities.
+It needs enrichment data from [Microsoft Entra ID](/integrations/entra-id) (service
+principals) or [Okta](/integrations/okta) (API Services apps, with **Sync service apps**
+on), and skips development-stage entities.
 
 ## Next steps
 
