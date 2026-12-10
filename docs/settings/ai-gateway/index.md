@@ -86,6 +86,7 @@ are under this URL:
 | Endpoint | Path under the gateway URL | Use |
 |---|---|---|
 | OpenAI-compatible chat | `POST /v1/chat/completions` | Chat completions with the OpenAI API format. |
+| OpenAI Responses API | `POST /v1/responses` | Responses with the OpenAI Responses API format, stateless only: send the whole conversation in `input`. The gateway refuses `previous_response_id`, `conversation`, `prompt`, `background: true`, `item_reference` items, `file_id` references and tools other than function, custom, web search and a namespace of function and custom tools. It always sets `store: false`. A `stream: true` caller gets the whole reply as stream events after the policy check, not token by token. [Codex](/integrations/codex) uses it. |
 | Anthropic Messages API | `POST /v1/messages` | Messages with the Anthropic API format. Also `POST /v1/messages/count_tokens`. |
 | Model list | `GET /v1/models` | The callable names of your models, in the Anthropic Models API format. Anthropic clients, for example Claude Desktop, read it before the first message. |
 | Anthropic pass-through | `/anthropic/v1/messages` | The native Anthropic Messages API, with your own Anthropic access. See [Pass-through endpoints](#pass-through-endpoints). |

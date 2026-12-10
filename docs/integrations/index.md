@@ -52,6 +52,7 @@ LangGuard integrates with AI platforms, frameworks, coding agents, and identity 
 |----------|-------------|--------|
 | [Cursor](/integrations/cursor) | AI-powered code editor integration | ✓ Available |
 | [Claude Code](/integrations/claude-code) | Anthropic Claude Code integration | ✓ Available |
+| [Codex](/integrations/codex) | OpenAI coding agent: telemetry, AI Gateway and MCP gateway | ✓ Available |
 | [OpenCode](/integrations/opencode) | Open-source coding agent | ✓ Available |
 | Google Antigravity | Google AI coding agent | 🚧 Coming Soon |
 
@@ -206,6 +207,7 @@ See [Integration Issues](/troubleshooting/integration-issues) for detailed help.
 - [AWS AgentCore](/integrations/aws-agentcore) - AgentCore Gateway tool calls and policy enforcement
 - [Cursor](/integrations/cursor) - AI-powered code editor
 - [Claude Code](/integrations/claude-code) - Anthropic Claude Code CLI
+- [Codex](/integrations/codex) - OpenAI Codex CLI, IDE extension and desktop app
 - [OpenCode](/integrations/opencode) - Open-source coding agent
 - [Microsoft Entra ID](/integrations/entra-id) - Identity governance and user enrichment
 - [Google Workspace](/integrations/google-workspace) - Identity governance and user enrichment

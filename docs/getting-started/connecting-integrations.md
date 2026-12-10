@@ -52,6 +52,7 @@ To connect an integration:
 | Platform | What You'll Need |
 |----------|------------------|
 | [Claude Code](/integrations/claude-code) | OpenTelemetry environment variables |
+| [Codex](/integrations/codex) | Settings in the Codex `config.toml` file |
 | [Cursor](/integrations/cursor) | GitHub plugin |
 | [OpenCode](/integrations/opencode) | OpenTelemetry environment variables |
 
@@ -186,6 +187,7 @@ export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer YOUR_API_KEY"
 Coding agent integrations send traces directly to LangGuard via OpenTelemetry, enabling real-time monitoring of agent activity, tool usage, and performance metrics.
 
 - **[Claude Code](/integrations/claude-code)** — Set environment variables to send OTLP traces
+- **[Codex](/integrations/codex)** — Send OpenTelemetry logs, and use the AI Gateway and the MCP gateway
 - **[Cursor](/integrations/cursor)** — Install the GitHub plugin for hook-based tracing
 - **OpenCode** — Set environment variables to send OTLP traces
 
