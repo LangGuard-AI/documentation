@@ -16,6 +16,7 @@ The Okta integration enables LangGuard to:
 - **Track user-level AI usage** — See which users are using which AI tools
 - **Group-based access analysis** — Understand AI usage by group and department
 - **Support identity governance** — See the account status of each user
+- **Govern service apps** — Add your Okta API Services apps as non-human identities (optional)
 
 :::info SSO vs Identity Integration
 This integration is for **user enrichment and governance**. To use Okta for **Single Sign-On (login)**, see [SSO Settings](/settings/sso).
@@ -78,8 +79,9 @@ A new API Services app requires DPoP (**Require Demonstrating Proof of Possessio
 2. Click **Grant** for:
    - `okta.users.read` — Read users
    - `okta.groups.read` — Read groups
+   - `okta.apps.read` — Read apps (only for **Sync service apps**)
 
-`okta.groups.read` is necessary when **Sync group membership** is on or **Group IDs** is set.
+`okta.groups.read` is necessary when **Sync group membership** is on or **Group IDs** is set. `okta.apps.read` is necessary only when **Sync service apps** is on. LangGuard asks Okta for it only then.
 
 The Okta text for `okta.users.read` says that the scope reads user "credentials". A user read does not return passwords, password hashes or recovery answers. LangGuard keeps only the type of the account source, for example `OKTA` or `ACTIVE_DIRECTORY`.
 
@@ -95,7 +97,7 @@ The Okta text for `okta.users.read` says that the scope reads user "credentials"
 2. Click **Test Connection**
 3. Click **Save**
 
-The connection test gets a new token, checks that the granted scopes include the scopes that your options need, and reads one user. When your options need groups, it also reads one group and checks each group in **Group IDs**.
+The connection test gets a new token, checks that the granted scopes include the scopes that your options need, and reads one user. When your options need groups, it also reads one group and checks each group in **Group IDs**. When **Sync service apps** is on, it also reads one app.
 
 ## Sync Options
 
@@ -107,6 +109,7 @@ The connection test gets a new token, checks that the granted scopes include the
 | **Sync manager** | On | Read the manager of each user from the manager attribute. |
 | **Manager attribute** | `managerId` | The profile attribute that holds the manager: the manager's email, Okta user ID, login or employee number. |
 | **Department attribute** | `department` | The profile attribute that holds the department. |
+| **Sync service apps** | Off | Add the API Services apps of your org as non-human identities. Needs the `okta.apps.read` scope. |
 
 ## What Gets Captured
 
@@ -146,6 +149,27 @@ Okta does not require a unique email, but a login is unique. When more than one 
 
 A user is synced when it owns its email or its login. For example, if user A signs in with `x@corp.com` and user B has `x@corp.com` only as email, A gets `x@corp.com` and B is synced under its own login.
 
+### Service Apps
+
+When **Sync service apps** is on, LangGuard adds each **API Services** app of your org as a non-human identity. In the [Data Catalog](/features/data-catalog), the app shows as a **Service account**.
+
+| Field | Description |
+|-------|-------------|
+| **Name** | The app label, else the client ID |
+| **Client ID** | Identifies the app in traces. If the app has a custom client ID, its app ID (`0oa...`) identifies it too. |
+| **Account Status** | Enabled when the app is active, disabled when it is deactivated. A disabled account shows a **Disabled** chip. |
+| **Okta Details** | App ID, status, created and last updated times, grant types, and whether the app requires DPoP |
+
+LangGuard does not add:
+
+- Other OIDC apps (web, single-page and native apps), also when they have the **Client Credentials** grant
+- Deleted apps
+- App owners. The Okta apps API has no owner field.
+
+An app is not added when its client ID or app ID is already a key of a person, or of an identity from another source. The sync result then shows "Service app with client ID ... was not written". This stops an app with a custom client ID from taking the traces of a person.
+
+When the [Non-Human Identity Violation](/policies/built-in-policies#non-human-identity-violation) policy is on (it is off by default), it flags a deactivated app that still makes AI calls.
+
 ### How Enrichment Works
 
 LangGuard matches users from Okta to AI activity by:
@@ -153,12 +177,15 @@ LangGuard matches users from Okta to AI activity by:
 1. Mapping email addresses from trace metadata to Okta users
 2. Resolving Okta user IDs (`00u` followed by 17 letters and digits) in traces to their users
 3. Looking up a user in Okta when a trace shows an email or an Okta user ID that the sync did not include. Users that your sync options leave out, for example a suspended user, are found and marked with the option that leaves them out.
+4. With **Sync service apps** on, mapping the client ID of an API Services app in a trace to that app. LangGuard does not look up a client ID in Okta: a new app shows after the next sync.
 
 Account status feeds [Identity Governance](/features/identity).
 
 ## Rate Limits
 
 Okta rate limits are for the whole org. When less than 20% of an endpoint's limit is left, LangGuard waits for the limit to reset, so that your other integrations keep a part of it. If Okta answers `429 Too Many Requests`, LangGuard waits for the time that Okta gives and tries again.
+
+The app list (**Sync service apps**) uses the Okta limit of `/api/v1/apps`, which is separate from the user limits. LangGuard reads 200 apps with each request.
 
 Okta also has an **Application Rate Limits** tab on each app. It is an Okta setting, and LangGuard does not depend on it.
 
@@ -176,10 +203,24 @@ Okta also has an **Application Rate Limits** tab on each app. It is an Okta sett
 1. Open the app's **Okta API Scopes** tab
 2. Grant the scope that the message names
 3. To work without `okta.groups.read`, turn off **Sync group membership** and clear **Group IDs**
+4. To work without `okta.apps.read`, turn off **Sync service apps**
+
+When **Sync service apps** is on and the app does not have `okta.apps.read`, the sync result shows "Service app sync failed: Failed to fetch apps: 403". The users are still synced. Grant the scope, or turn off **Sync service apps**.
 
 ### Give the App the Read-Only Administrator Role
 
 The app has no admin role, so Okta refuses each read. See [Step 6](#step-6-give-the-app-an-admin-role).
+
+### The Admin Role of the App Cannot Read Apps
+
+The role of the app does not let it list apps. The **Read-Only Administrator** role can list apps. See [Step 6](#step-6-give-the-app-an-admin-role).
+
+### Service Apps Not Appearing
+
+1. Check that **Sync service apps** is on and that the app has `okta.apps.read`
+2. Check that the app is an **API Services** app. Other app types are not added.
+3. Look at the sync result for "Service app with client ID ... was not written" (see [Service Apps](#service-apps))
+4. A new app shows after the next sync
 
 ### No Okta Org at This URL
 
