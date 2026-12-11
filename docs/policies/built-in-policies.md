@@ -77,7 +77,7 @@ a **confidence score**, so you can tune sensitivity per policy.
 
 **ID**: `nhi-violation` · **Severity**: High · **Default**: Disabled
 
-Validates that non-human identities (NHIs) have proper Entra enrichment and service principal configuration.
+Validates that non-human identities (NHIs) have identity provider enrichment and a service principal type.
 
 **What it detects**:
 - NHI without IDP enrichment (no identity provider data)
@@ -87,7 +87,7 @@ Validates that non-human identities (NHIs) have proper Entra enrichment and serv
 
 **Notes**:
 - Skips evaluation in development environments (when the entity has `stage: dev` tag)
-- Requires Microsoft Entra ID integration for IDP enrichment data
+- Requires IDP enrichment data from Microsoft Entra ID (service principals) or Okta (API Services apps, with **Sync service apps** on)
 
 ---
 
