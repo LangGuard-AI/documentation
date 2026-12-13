@@ -69,8 +69,8 @@ actions. The filter lists them also before the first one occurs.
 | `agent.quarantine_expired` | info | A quarantine reached its expiry |
 | `agent.quarantine_refused` | warning | LangGuard refused a place, change or release. The status is failure. |
 
-The metadata of each entry has the surface (`ui`, `api`, `mcp`, `slack`, `approval` or
-`expiry`). When the entry is about one quarantine, the metadata also has the quarantine
+The metadata of each entry has the surface (`ui`, `api`, `mcp`, `slack`, `teams`,
+`approval` or `expiry`). When the entry is about one quarantine, the metadata also has the quarantine
 ID, the agent ID and name, the IDs of the bound identities, the reason and the expiry.
 A refusal also has the `cause`:
 
@@ -80,12 +80,27 @@ A refusal also has the `cause`:
 | `self_release` | The calling key is one of the bound identities |
 | `banned_agent` | The approval status Banned holds the quarantine |
 
-The actor type of these entries is `user`, `api_key`, `slack_user` or `system`. The
+The actor type of these entries is `user`, `api_key`, `slack_user`, `teams_user` or
+`system`. The
 filter also lists `agent.quarantine_bypass_detected`. LangGuard does not write this
 action in this release.
 
 [SIEM forwarding](#siem-forwarding) sends these entries as all other audit entries. Its
 category filter also lists **Quarantine**.
+
+### Microsoft Teams actions {#microsoft-teams-actions}
+
+LangGuard writes these actions for the [Microsoft Teams](/settings/teams) integration:
+
+| Action | When |
+|--------|------|
+| `teams.app_config_updated` | An admin saved the app registration or a new client secret |
+| `teams.app_config_deleted` | An admin removed the app registration |
+| `teams.connected` | An admin confirmed the team and the first approval channel |
+| `teams.channel_changed` | An admin changed the approval channel |
+| `teams.user_linked` | A user linked a Teams account with a link code |
+| `teams.user_unlinked` | An admin unlinked a Teams account |
+| `teams.disconnected` | An admin disconnected Microsoft Teams |
 
 ## Exporting Audit Data
 

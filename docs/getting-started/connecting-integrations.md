@@ -27,7 +27,7 @@ To connect an integration:
 | Platform | What You'll Need |
 |----------|------------------|
 | [OpenRouter](/integrations/openrouter) | API Key |
-| [LiteLLM](/integrations/litellm) | Proxy URL, API Key |
+| [LiteLLM](/integrations/litellm) | Proxy Base URL, master or virtual key |
 | [Cloudflare](/integrations/cloudflare) | Account ID, API Token |
 
 ### AI Platforms
@@ -45,13 +45,14 @@ To connect an integration:
 | [MLflow](/integrations/mlflow) | Tracking URI, API Token |
 | [LangChain](/integrations/langchain) | OpenTelemetry environment variables |
 | [CrewAI](/integrations/crewai) | OpenTelemetry environment variables |
-| [AWS AgentCore](/integrations/aws-agentcore) | AWS credentials, Region |
+| [AWS AgentCore](/integrations/aws-agentcore) | AWS credentials, Region, CloudWatch Transaction Search |
 
 ### Coding Agents
 
 | Platform | What You'll Need |
 |----------|------------------|
 | [Claude Code](/integrations/claude-code) | OpenTelemetry environment variables |
+| [Codex](/integrations/codex) | Settings in the Codex `config.toml` file |
 | [Cursor](/integrations/cursor) | GitHub plugin |
 | [OpenCode](/integrations/opencode) | OpenTelemetry environment variables |
 
@@ -61,6 +62,7 @@ To connect an integration:
 |----------|------------------|
 | [Microsoft Entra ID](/integrations/entra-id) | Tenant ID, Client ID, Client Secret |
 | [Google Workspace](/integrations/google-workspace) | Service account credentials |
+| [Ping Identity](/integrations/ping-identity) | Region, Environment ID, Worker application Client ID and Client Secret |
 
 See the [Integrations Overview](/integrations) for the full list of supported and upcoming platforms.
 
@@ -80,9 +82,16 @@ AI gateways proxy LLM traffic through a central point, making them a convenient 
 
 1. Click **Add Integration** > **AI Gateways** > **LiteLLM**
 2. Enter:
-   - **Proxy URL**: Your LiteLLM proxy endpoint
-   - **API Key**: Your LiteLLM master key
-3. Click **Test Connection**, then **Save**
+   - **LiteLLM Virtual Key**: Your LiteLLM master key or virtual key
+   - **Proxy Base URL**: Your LiteLLM proxy endpoint
+3. Click **Connect LiteLLM**. LangGuard tests the connection before it saves the integration.
+
+LangGuard polls the proxy for MCP servers, tools, and identities. To receive traces, the proxy
+must forward them with OpenTelemetry. Select **Automatic** in the dialog to let LangGuard set up
+the trace forwarding and the guardrails. For this, the key must have the proxy admin role. Select
+**Manual** to set them up yourself. See the
+[LiteLLM integration](/integrations/litellm#set-up-opentelemetry-and-guardrails) for both ways and the
+optional settings.
 
 ### Cloudflare AI Gateway
 
@@ -146,7 +155,16 @@ AI framework integrations use OpenTelemetry to send traces directly to LangGuard
    - **API Token**: Authentication token (if required)
 3. Click **Test Connection**, then **Save**
 
-### LangChain / CrewAI / AWS AgentCore
+### AWS AgentCore
+
+LangGuard reads the tool calls of your AgentCore Gateways from CloudWatch Logs. To enforce policies, you also add the LangGuard gateway interceptor. See [AWS AgentCore](/integrations/aws-agentcore) for the full setup.
+
+1. Turn on CloudWatch Transaction Search, and add a `TRACES` log delivery to X-Ray for each gateway
+2. Click **Add Integration** > **AI Frameworks** > **AWS AgentCore**
+3. Enter the AWS access key and the Region of your gateways
+4. Click **Test & Save**
+
+### LangChain / CrewAI
 
 These frameworks integrate via OpenTelemetry environment variables:
 
@@ -169,6 +187,7 @@ export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer YOUR_API_KEY"
 Coding agent integrations send traces directly to LangGuard via OpenTelemetry, enabling real-time monitoring of agent activity, tool usage, and performance metrics.
 
 - **[Claude Code](/integrations/claude-code)** — Set environment variables to send OTLP traces
+- **[Codex](/integrations/codex)** — Send OpenTelemetry logs, and use the AI Gateway and the MCP gateway
 - **[Cursor](/integrations/cursor)** — Install the GitHub plugin for hook-based tracing
 - **OpenCode** — Set environment variables to send OTLP traces
 
@@ -195,6 +214,15 @@ Identity platform integrations enrich LangGuard data with user and group informa
 2. Upload your **service account credentials** JSON file
 3. Enter the **admin email** for domain-wide delegation
 4. Click **Test Connection**, then **Save**
+
+### Ping Identity
+
+1. Click **Add Integration** > **Identity Platforms** > **Ping Identity**
+2. Select the **Region** and enter the **Environment ID**
+3. Enter the **Client ID** and **Client Secret** of a PingOne Worker application with the **Identity Data Read Only** role
+4. Click **Test Connection**, then **Save**
+
+See [Ping Identity](/integrations/ping-identity) for the Worker application and role setup.
 
 ---
 

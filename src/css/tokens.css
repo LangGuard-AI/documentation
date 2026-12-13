@@ -113,6 +113,12 @@
 :root {
   --lg-measure: 48rem;
   --lg-primary-ink: var(--lg-accent-foreground);
+  /* The dark theme's primary pair, used for the docs CTA in both themes. */
+  --lg-cta:
+    radial-gradient(120% 160% at 0% 0%, oklch(0.93 0.13 150 / 0.7), transparent 55%),
+    radial-gradient(90% 140% at 100% 100%, oklch(0.74 0.14 235 / 0.55), transparent 60%),
+    linear-gradient(120deg, oklch(0.8045 0.1653 166.788) 0%, oklch(0.82 0.14 185) 50%, oklch(0.8 0.12 212) 100%);
+  --lg-cta-foreground: oklch(0.1891 0.0188 255.7530);
 }
 
 [data-theme='dark'] {

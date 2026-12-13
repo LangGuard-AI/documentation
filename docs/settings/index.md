@@ -15,7 +15,7 @@ Most settings require the **admin** role. Members and viewers have read-only acc
 ## Settings Sections
 
 ### [General](/settings/general)
-Configure your workspace name and display settings.
+Configure your workspace name and display settings. On a private install, also set how LangGuard sends email.
 
 ---
 
@@ -49,6 +49,11 @@ Get approval requests in Slack, and quarantine or release agents with the `/lang
 
 ---
 
+### [Microsoft Teams](/settings/teams)
+Get approval requests in Microsoft Teams, and quarantine or release agents with commands.
+
+---
+
 ### [Custom Checks](/settings/custom-checks)
 Reusable Rego checks that gate workflow lifecycle stages.
 
@@ -65,7 +70,7 @@ View all user and system actions, and configure SIEM forwarding.
 ---
 
 ### [Single Sign-On (SSO)](/settings/sso)
-Configure SSO with Microsoft Entra ID or Google Workspace, and set up role mapping.
+Configure SSO with Microsoft Entra ID, Google Workspace, or SAML 2.0, and set up role mapping.
 
 ---
 
@@ -84,10 +89,22 @@ Configure cost-per-token rates for different models to power cost metrics in Tra
 
 ---
 
+### [Trace Retention](/settings/trace-retention)
+Set what happens to traces as they get older: compress, archive to your object storage, or delete. Add rules that give different traces a different lifecycle.
+
+---
+
+### [Data Sources](/settings/data-sources)
+Let a policy read a list or a JSON document that LangGuard gets from one of your systems on a schedule, for example a threat blocklist.
+
+---
+
 ### [Enforcement Mode](/settings/enforcement-mode)
 Switch the MCP gateway between Shadow mode, which does not block for a policy verdict and records what Enforce mode would do, and Enforce mode, which blocks your MCP tool calls.
 
 ---
 
-### [Entra SSO for Copilot Cowork](/settings/ai-gateway/entra-cowork-plugin)
-Let Microsoft Copilot Cowork call your governed MCP tools with each signed-in user's Microsoft Entra token, and generate the plugin package it installs.
+### [AI Gateway](/settings/ai-gateway)
+Route LLM calls and MCP tool calls through the LangGuard AI Gateway. Add models with your own provider keys, register MCP servers, and get the connection details for your agents.
+
+- [Entra SSO for Copilot Cowork](/settings/ai-gateway/entra-cowork-plugin): let Microsoft Copilot Cowork call your governed MCP tools with each signed-in user's Microsoft Entra token, and generate the plugin package it installs.

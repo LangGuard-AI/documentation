@@ -4,12 +4,16 @@ title: Google Cloud
 description: Install LangGuard into your own Google Cloud project on GKE, Cloud SQL and Vertex AI, with new infrastructure or into infrastructure you already operate
 ---
 
+import {AgentInstallPrompt} from '@/components/AgentInstallPrompt';
+
 # LangGuard on Google Cloud
 
 You can install LangGuard into **your own Google Cloud project**. LangGuard runs on
 Google Kubernetes Engine (GKE), keeps its data in Cloud SQL for PostgreSQL, and uses
 Vertex AI for its own AI features. All of the resources are in your project, and you
 operate them.
+
+<AgentInstallPrompt platform="Google Cloud" />
 
 :::info Single organization
 This deployment serves one organization: one application, one database and one set of

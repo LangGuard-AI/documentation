@@ -16,8 +16,8 @@ blocks also in Shadow mode. It never asks a person to approve the call. Nobody c
 approve a quarantined call.
 
 You can quarantine and release an agent from the LangGuard app, the
-[REST API](/api-reference/agent-quarantine), the [LangGuard MCP server](/settings/mcp-server#agent-quarantine-tools)
-and [Slack](/settings/slack#the-langguard-command).
+[REST API](/api-reference/agent-quarantine), the [LangGuard MCP server](/settings/mcp-server#agent-quarantine-tools),
+[Slack](/settings/slack#the-langguard-command) and [Microsoft Teams](/settings/teams#commands).
 
 ## What an agent is
 
@@ -67,7 +67,7 @@ blocked.
 
 | Caller | Place, change and release | See the state |
 |--------|---------------------------|---------------|
-| User with the **admin** role (app, MCP session, Slack) | Yes | Yes |
+| User with the **admin** role (app, MCP session, Slack, Microsoft Teams) | Yes | Yes |
 | API key with the **Quarantine** scope (REST API, MCP) | Yes | Yes |
 | User with the **member** or **viewer** role | No | Yes |
 | API key with the **Read**, **Write** or **Admin** scope | No | Yes |
@@ -136,6 +136,12 @@ Type `/langguard quarantine <agent name>`. A form opens. It shows the agent and 
 identities that will be bound. Enter the reason, select the expiry and click
 **Quarantine**. See [Slack](/settings/slack#the-langguard-command).
 
+### From Microsoft Teams
+
+In the approval channel, send `@LangGuard quarantine <agent name>`. A card shows the
+agent and the identities that will be bound. Enter the reason, select the expiry and
+click **Quarantine**. See [Microsoft Teams](/settings/teams#commands).
+
 ## Release an agent
 
 | Surface | How |
@@ -144,6 +150,7 @@ identities that will be bound. Enter the reason, select the expiry and click
 | REST API | `POST /api/agent-quarantines/{id}/release` with the `revision` you read |
 | MCP | Tool `release_agent_quarantine` with `quarantine_id`, `agent_id` or `agent_name` |
 | Slack | `/langguard release <agent name>`, then **Release** and confirm. Or click **Release** on the channel notice. |
+| Microsoft Teams | `@LangGuard release <agent name>`, then **Release** and confirm. Or click **Release** on the quarantine notice. |
 
 To change the reason or the expiry of an active quarantine, click **Edit** in the
 panel. The expiry choice **Do not change** keeps the current expiry.
@@ -154,9 +161,9 @@ The approval status **Banned** on an agent places a quarantine. The panel shows
 **Banned**, the surface is "Approval status Banned", and the quarantine has no expiry.
 
 - **Release:** change the approval status of the agent. A change away from Banned
-  releases the quarantine. The app and Slack show no **Release** button for a
+  releases the quarantine. The app, Slack and Microsoft Teams show no **Release** button for a
   ban-based quarantine. The app shows the text "Change the approval status to release
-  this agent." Slack shows the text "This agent is banned. Change the approval status
+  this agent." Slack and Microsoft Teams show the text "This agent is banned. Change the approval status
   in LangGuard to release it." The release API and the MCP tool refuse with
   `BANNED_AGENT`. The panel shows the link **Open approval status**, which opens the
   [Data Catalog](/features/data-catalog#approval-status) filtered to this agent.
@@ -178,7 +185,7 @@ A quarantine that you place does not change the approval status of the agent.
 ## Expiry
 
 - The default is **until released**. Expiry is optional.
-- The app and Slack offer 1 hour, 24 hours and 7 days. The REST API accepts any time
+- The app, Slack and Microsoft Teams offer 1 hour, 24 hours and 7 days. The REST API accepts any time
   in the future. The MCP tool accepts a number of minutes, at most 365 days.
 - An enforcement point ignores an expired quarantine at once. Within 60 seconds,
   LangGuard records the release with the surface **Expiry**.
@@ -197,10 +204,11 @@ A quarantine that you place does not change the approval status of the agent.
 | [Audit Log](/settings/audit-log#agent-quarantine-actions) | The category **Quarantine** |
 | [Webhooks](/settings/webhooks#agent-quarantine-events) | The event type `agent.quarantine` |
 | [Slack](/settings/slack#channel-notices) | A notice in the escalation channel when the agent is quarantined. A change or a release updates the notice. |
+| [Microsoft Teams](/settings/teams#quarantine-notices) | A notice in the approval channel when the agent is quarantined. A change or a release updates the notice. |
 
 **Placed by** shows the name of the person who placed the quarantine. A user with no
 name shows the e-mail. An API key shows "API key" and the key name, for example
-"API key SOC automation". A Slack user shows the linked LangGuard user. When LangGuard
+"API key SOC automation". A Slack user or a Microsoft Teams user shows the linked LangGuard user. When LangGuard
 placed the quarantine itself, the row shows **System**.
 
 **Blocked attempts** counts the calls that the LangGuard server blocked. A block that
@@ -338,4 +346,5 @@ poll, the plugin checks the marker with LangGuard at most every 10 seconds.
 - [Agent Quarantine API](/api-reference/agent-quarantine) — the endpoints and the error codes
 - [API Keys](/settings/api-keys#scopes) — create a key with the Quarantine scope
 - [Slack](/settings/slack) — the `/langguard` command
+- [Microsoft Teams](/settings/teams): the `@LangGuard` commands
 - [Arbiter Deployment](/settings/arbiter-deployment#agent-quarantine-on-devices) — update the daemon and the plugins

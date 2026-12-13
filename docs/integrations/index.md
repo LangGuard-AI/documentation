@@ -44,7 +44,7 @@ LangGuard integrates with AI platforms, frameworks, coding agents, and identity 
 | [MLflow](/integrations/mlflow) | ML lifecycle management platform | ✓ Available |
 | [LangChain](/integrations/langchain) | LLM application framework | ✓ Available |
 | [CrewAI](/integrations/crewai) | Multi-agent orchestration framework | ✓ Available |
-| [AWS AgentCore](/integrations/aws-agentcore) | Amazon Bedrock AgentCore observability | ✓ Available |
+| [AWS AgentCore](/integrations/aws-agentcore) | AgentCore Gateway tool calls and policy enforcement | ✓ Available |
 
 ### Coding Agents
 
@@ -52,6 +52,7 @@ LangGuard integrates with AI platforms, frameworks, coding agents, and identity 
 |----------|-------------|--------|
 | [Cursor](/integrations/cursor) | AI-powered code editor integration | ✓ Available |
 | [Claude Code](/integrations/claude-code) | Anthropic Claude Code integration | ✓ Available |
+| [Codex](/integrations/codex) | OpenAI coding agent: telemetry, AI Gateway and MCP gateway | ✓ Available |
 | [OpenCode](/integrations/opencode) | Open-source coding agent | ✓ Available |
 | Google Antigravity | Google AI coding agent | 🚧 Coming Soon |
 
@@ -61,6 +62,7 @@ LangGuard integrates with AI platforms, frameworks, coding agents, and identity 
 |----------|-------------|--------|
 | [Microsoft Entra ID](/integrations/entra-id) | Identity governance and user enrichment | ✓ Available |
 | [Google Workspace](/integrations/google-workspace) | Identity governance and user enrichment | ✓ Available |
+| [Ping Identity](/integrations/ping-identity) | Identity governance and user enrichment | ✓ Available |
 
 ### Network Discovery
 
@@ -145,7 +147,7 @@ Configure automatic synchronization:
 
 ### Manual Sync
 
-Trigger sync on-demand by clicking the **Sync Now** button on the integration card.
+Trigger sync on-demand by clicking the **Sync now** button on the integration card.
 
 ### Push-Based Ingestion
 
@@ -173,7 +175,7 @@ See individual integration guides for setup.
 
 ### Sync History
 
-View recent sync operations:
+Open the menu (**⋮**) on the integration card and select **View sync history** to view recent sync operations:
 
 - Success/failure status
 - Items fetched and ingested
@@ -202,12 +204,14 @@ See [Integration Issues](/troubleshooting/integration-issues) for detailed help.
 - [MLflow](/integrations/mlflow) - ML lifecycle management
 - [LangChain](/integrations/langchain) - LLM application framework
 - [CrewAI](/integrations/crewai) - Multi-agent orchestration
-- [AWS AgentCore](/integrations/aws-agentcore) - Bedrock AgentCore observability
+- [AWS AgentCore](/integrations/aws-agentcore) - AgentCore Gateway tool calls and policy enforcement
 - [Cursor](/integrations/cursor) - AI-powered code editor
 - [Claude Code](/integrations/claude-code) - Anthropic Claude Code CLI
+- [Codex](/integrations/codex) - OpenAI Codex CLI, IDE extension and desktop app
 - [OpenCode](/integrations/opencode) - Open-source coding agent
 - [Microsoft Entra ID](/integrations/entra-id) - Identity governance and user enrichment
 - [Google Workspace](/integrations/google-workspace) - Identity governance and user enrichment
+- [Ping Identity](/integrations/ping-identity) - Identity governance and user enrichment
 
 ---
 

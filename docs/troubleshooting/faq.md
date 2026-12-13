@@ -10,7 +10,7 @@ description: Frequently asked questions about LangGuard
 
 ### What is LangGuard?
 
-LangGuard is an AI governance and observability platform that helps organizations monitor, manage, and secure their AI agent operations. It aggregates data from multiple observability platforms and provides unified governance through policy enforcement.
+LangGuard is a runtime AI controls and governance platform with full observability and audit-ready evidence. It helps organizations monitor, manage, and secure their AI agent operations. It aggregates data from multiple observability platforms and provides unified governance through policy enforcement.
 
 ### What platforms does LangGuard support?
 
@@ -24,7 +24,7 @@ LangGuard connects to a wide range of platforms organized by category:
 
 **Coding Agents**: Cursor, Claude Code, OpenCode
 
-**Identity Platforms**: Microsoft Entra ID, Google Workspace
+**Identity Platforms**: Microsoft Entra ID, Google Workspace, Ping Identity
 
 See the [Integrations Overview](/integrations) for the full list including upcoming integrations.
 
@@ -162,6 +162,7 @@ Integration API keys are:
 Yes. We support:
 - Microsoft Entra ID (Azure AD)
 - Google Workspace
+- SAML 2.0 identity providers, for example Okta, PingOne, and PingFederate
 
 See [SSO Settings](/settings/sso) for configuration details.
 

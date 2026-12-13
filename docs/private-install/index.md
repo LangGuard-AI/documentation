@@ -4,11 +4,15 @@ title: Private Install
 description: Install LangGuard into a Databricks workspace, a Google Cloud project, a Kubernetes cluster or an Azure subscription that you own and operate
 ---
 
+import {AgentInstallPrompt} from '@/components/AgentInstallPrompt';
+
 # Private Install
 
 You can install LangGuard into a Databricks workspace, a Google Cloud project, a
 Kubernetes cluster or an Azure subscription that you own. All of the resources are
 yours, and you operate them. Each deployment serves one organization.
+
+<AgentInstallPrompt />
 
 ### [Databricks App](/private-install/databricks-app)
 Run LangGuard as a Databricks App in your workspace. LangGuard stores its data in your

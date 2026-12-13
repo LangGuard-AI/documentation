@@ -100,7 +100,7 @@ Changes for Azure cases:
 |---|---|
 | Internal load balancer | In `gateway.infrastructure.annotations`, replace the two IP lines with `service.beta.kubernetes.io/azure-load-balancer-internal: "true"`, `service.beta.kubernetes.io/azure-load-balancer-internal-subnet: <node subnet>` and `service.beta.kubernetes.io/azure-load-balancer-ipv4: <free address>`. The HTTP-01 challenge of Let's Encrypt cannot reach an internal address: use DNS-01, your own certificate or your own issuer. |
 | Allow only some client ranges on a public ingress | `service.beta.kubernetes.io/azure-allowed-ip-ranges: <CIDR>[,<CIDR>]` in `gateway.infrastructure.annotations`. AKS creates one network security group rule that allows TCP 80, 443 and 15021 (the status port of the Gateway proxy) to the ingress address only from these ranges. Port 80 is then closed to Let's Encrypt, so HTTP-01 cannot issue or renew the certificate: use your own certificate (`tls.provided`) or DNS-01. For DNS-01, set a DNS-01 solver in `tls.acmeIssuer.solvers`, or set your own DNS-01 issuer in `tls.certificate.issuerRef` and remove `tls.acmeIssuer` (while `tls.acmeIssuer.create` is true, the chart ignores `tls.certificate.issuerRef`). The rule does not apply to pods in the cluster. |
-| No Azure OpenAI | Remove `ai`, and `workloadIdentity.azure.clientId` and `tenantId`. Keep `workloadIdentity.azure.catalog` if you use the discovery identity. |
+| No Azure OpenAI | Remove `ai`. Remove `workloadIdentity.azure.clientId` and `tenantId` only when no other feature uses the dashboard identity ([trace archive](#archive-workload-identity), [email](#acs-email)). Keep `workloadIdentity.azure.catalog` if you use the discovery identity. Ask LangGuard, policy authoring and custom checks then fail. To use another model provider, see [AI features](/private-install/helm/installation#ai-features). |
 | Discovery identity | `workloadIdentity.azure.catalog.clientId` and `tenantId`. See [Discovery identity](#discovery-identity). |
 | AI gateway | `aiGateway.enabled: true`. See [Turn on the AI gateway](#ai-gateway). |
 
@@ -143,6 +143,59 @@ workloadIdentity:
   `Managed identity sign-in is not available on this deployment`, and a new integration
   cannot use the managed identity. Change the integration to a client secret before you
   remove the value.
+
+### Trace archive with workload identity {#archive-workload-identity}
+
+The trace archive can write to Blob Storage with the dashboard managed identity
+(`workloadIdentity.azure.clientId`), without an access key:
+
+```yaml
+archive:
+  workloadIdentity:
+    cloud: azure
+    buckets:                      # optional: <storage account>/<container>
+      - examplearchive/langguard-traces
+```
+
+Give the dashboard managed identity the **Storage Blob Data Contributor** role on the
+container. After the install, an admin selects **Workload identity (Azure)** in **Settings >
+Trace Retention > Archive destination** and clicks **Test connection**. See
+[Trace archive with workload identity](/private-install/helm/installation#archive-workload-identity).
+
+### Email with Azure Communication Services {#acs-email}
+
+LangGuard can send its email with Azure Communication Services and the dashboard managed
+identity (`workloadIdentity.azure.clientId`), without a key. The chart needs no other
+value: an admin selects the mail service in [Settings > General > Email delivery](/settings/general#email-delivery) after the
+install.
+
+1. Connect an email domain to your Communication Services resource. The sender address
+   must be a MailFrom address of that domain.
+2. Give the dashboard managed identity the **Communication and Email Service Owner** role
+   on the Communication Services resource:
+
+   ```bash
+   ACS_ID=$(az communication show -g <rg> -n <communication services resource> --query id -o tsv)
+   az role assignment create --role "Communication and Email Service Owner" --scope "$ACS_ID" \
+     --assignee-object-id "$(az identity show -g <rg> -n <identity> --query principalId -o tsv)" \
+     --assignee-principal-type ServicePrincipal
+   ```
+
+   A role assignment can take some minutes to apply.
+3. In LangGuard, an admin opens **Settings > General**, goes to the **Email delivery** card and sets:
+   - **Send with**: **Azure Communication Services**
+   - **Sign in with**: **Workload or managed identity**
+   - **Endpoint**: `https://<communication services resource>.communication.azure.com`
+   - **Sender address**: a MailFrom address of the connected domain
+4. The admin clicks **Save settings**, then **Send test message**. When the test passes,
+   the admin turns on **Send organization email with these settings** and saves again.
+
+If the test fails with **LangGuard could not get a token for the workload identity of its
+deployment**, the release has no `workloadIdentity.azure.clientId`, or the federated
+credential of the identity does not have the subject
+`system:serviceaccount:<namespace>:langguard-dashboard`. If it fails with **the server
+refused the credentials or the identity has no permission to send**, check the role
+assignment.
 
 ### Turn on the AI gateway {#ai-gateway}
 
@@ -254,7 +307,7 @@ of the generic installation. On Azure, also check these items:
 | The Gateway has no address | For a public IP outside the node resource group, the cluster identity needs **Network Contributor** on the resource group of the IP. Check `kubectl get pods -n aks-istio-system`. |
 | No certificate | With `azure-allowed-ip-ranges`, port 80 is closed to Let's Encrypt. Use DNS-01 or your own certificate. |
 | The settings have no AI Gateway page | The Azure values file sets `aiGateway.enabled: false`. See [Turn on the AI gateway](#ai-gateway). |
-| AI features fail | The deployments must exist with the names in `ai.models`. The federated credential subject must be `system:serviceaccount:langguard:langguard-dashboard`. Check `kubectl logs deployment/langguard-dashboard -n langguard \| grep -i "AI upstream"`. |
+| AI features fail | Without `ai` in the values, no model provider is configured: see [AI features](/private-install/helm/installation#ai-features). With Azure OpenAI, the deployments must exist with the names in `ai.models`. The federated credential subject must be `system:serviceaccount:langguard:langguard-dashboard`. Check `kubectl logs deployment/langguard-dashboard -n langguard \| grep -i "AI upstream"`. |
 | The Azure AI Foundry form shows no managed identity, or Test Connection fails with `Managed identity sign-in is not available on this deployment` | The release has no discovery identity. Set `workloadIdentity.azure.catalog.clientId` and run the upgrade (see [Discovery identity](#discovery-identity)). |
 | Test Connection of Azure AI Foundry fails with an `AADSTS` error | The federated credential of the discovery identity: the issuer must be the OIDC issuer URL of the cluster, the subject `system:serviceaccount:langguard:opencite` and the audience `api://AzureADTokenExchange`. `AADSTS70021` means that no federated credential matches. |
 | Azure AI Foundry sends no traces, and Test Connection passes | The discovery identity needs **Reader** on the resource group of the account, and the account needs a diagnostic setting that sends the **Request and Response Logs** category to a Log Analytics workspace. A setting that sends only other categories gives a workspace with no traces. Test Connection does not check the roles. `kubectl logs -n langguard -l app=otel-ingest --tail=-1 \| grep "Log Analytics workspaces"` shows how many workspaces the catalog found (`count`). The catalog writes this line at each sync of the integration, in one of the `otel-ingest` pods. A count of 0 means that the catalog found no workspace. |
