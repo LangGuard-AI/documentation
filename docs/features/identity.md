@@ -34,7 +34,7 @@ Every trace is attributed to a caller and classified as one of:
 ## Enrichment from your identity provider
 
 Connecting [Microsoft Entra ID](/integrations/entra-id),
-[Google Workspace](/integrations/google-workspace) or [Ping Identity](/integrations/ping-identity) **enriches** discovered
+[Google Workspace](/integrations/google-workspace), [Ping Identity](/integrations/ping-identity) or [Okta](/integrations/okta) **enriches** discovered
 identities with directory data — department, account status, and service-principal
 metadata. Policies use this enrichment to make decisions.
 
@@ -48,8 +48,9 @@ policy validates that NHIs are properly governed. It flags an NHI that:
 - is missing or has an empty `service_principal_type`, or
 - maps to a **disabled** account in the identity provider.
 
-It requires the Entra ID integration for enrichment data and skips development-stage
-entities.
+It needs enrichment data from [Microsoft Entra ID](/integrations/entra-id) (service
+principals) or [Okta](/integrations/okta) (API Services apps, with **Sync service apps**
+on), and skips development-stage entities.
 
 ## Next steps
 

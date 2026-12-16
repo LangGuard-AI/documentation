@@ -63,6 +63,7 @@ To connect an integration:
 | [Microsoft Entra ID](/integrations/entra-id) | Tenant ID, Client ID, Client Secret |
 | [Google Workspace](/integrations/google-workspace) | Service account credentials |
 | [Ping Identity](/integrations/ping-identity) | Region, Environment ID, Worker application Client ID and Client Secret |
+| [Okta](/integrations/okta) | Org URL, Client ID of an API Services app, key pair |
 
 See the [Integrations Overview](/integrations) for the full list of supported and upcoming platforms.
 
@@ -223,6 +224,15 @@ Identity platform integrations enrich LangGuard data with user and group informa
 4. Click **Test Connection**, then **Save**
 
 See [Ping Identity](/integrations/ping-identity) for the Worker application and role setup.
+
+### Okta
+
+1. Click **Add Integration** > **Identity Platforms** > **Okta**
+2. Enter the **Org URL** and the **Client ID** of your Okta API Services app
+3. Click **Generate key pair** and add the public key to the app in Okta
+4. Click **Test Connection**, then **Save**
+
+See [Okta](/integrations/okta) for the app, scope and admin role setup.
 
 ---
 
