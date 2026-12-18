@@ -148,7 +148,8 @@ cache and the policy engine. A quarantined agent gets BLOCK.
 
 Every gated tool call runs through a fixed, first-match-wins rule table. The inputs are
 the tool's **approval status** in the [Data Catalog](/features/data-catalog#approval-status),
-its **SCOPE risk tier** (low, medium, high, or critical, when classified), any
+its **SCOPE risk tier** (low, medium, high, or critical, when classified; a tool with no
+tier shows as [Unverified](/settings/ai-gateway#unverified-tools)), any
 **policy violations** from evaluation, whether the tool is a native tool or matches the
 catastrophic deny-list, and the policy **mode** (enforce or permissive). In order:
 
