@@ -222,7 +222,8 @@ When the [Enforcement Mode](/settings/enforcement-mode) is Shadow, the section s
 1. Click **Add MCP Server**.
 2. Select a server from the SCOPE catalog. Each entry shows its number of MCP tools, its
    compliance frameworks, its highest risk level and, if it applies, an **SoD** label for a
-   separation-of-duties concern. To add a server that is not in the catalog, click **Add a
+   separation-of-duties concern. A tool that the catalog does not classify shows as
+   [Unverified](#unverified-tools). To add a server that is not in the catalog, click **Add a
    custom server**, then enter a **Name** and, as an option, a **Server ID**.
 3. Select the **Transport**: **HTTP (streamable)**, **SSE** or **stdio**.
 4. Select the **Stage**. This is required. The stage sets the lifecycle stage tag of the
@@ -274,6 +275,29 @@ stdio servers need the LangGuard MCP sandbox, which a private install does not i
 On a private install, register remote (HTTP or SSE) servers only. Registration of a stdio
 server fails with the message `MCP sandbox not configured`.
 :::
+
+### Unverified tools
+
+**Unverified** is the label of a tool that has no risk classification in the SCOPE
+catalog. This is the case for the tools of a custom server, and for a tool that a catalog
+server lists but the catalog does not include. The name and description of such a tool
+come from the server, and SCOPE has not checked them.
+
+The label shows in the **Add MCP Server** dialog, as the risk tag of a tool and as an
+**N unverified** count on a server, and in the tool list of the MCP Enforcement page.
+
+Unverified is not an approval status. You approve a tool in the
+[Data Catalog](/features/data-catalog#approval-status), and an Unverified tool can be
+approved or not approved.
+
+The label does not block or allow a call. For an Unverified tool:
+
+- The decision of the server or of the tool on the MCP Enforcement page applies.
+- A compliance framework does not block it. A framework blocks only the tools that SCOPE
+  marks high or critical risk.
+- It does not count as a high-risk tool.
+- The Arbiter treats it as a tool with unclassified risk. See
+  [How verdicts are decided](/settings/arbiter-management#how-verdicts-are-decided).
 
 ### The server list
 
