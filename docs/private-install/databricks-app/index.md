@@ -68,8 +68,10 @@ schema `discovery`: the discovered agents, tools, models and MCP servers, their
 lineage, and the read positions of the workspace. It creates and migrates this schema
 when it starts. The catalog stays when the app restarts.
 
-Unlike the LangGuard SaaS pipeline, the Databricks App has **no `otel-ingest`
-service and no inbound webhook chain**. Instead the app:
+Unlike LangGuard SaaS, the Databricks App has **no `otel-ingest` service**. The
+discovery sidecar sends the spans of each integration sync to the app, and the traces
+that it makes from logs to the OTLP endpoint of your workspace. In place of
+`otel-ingest`, the app:
 
 1. **Enforces** model calls that route through its `/v1/chat/completions` proxy
    (the [AI Gateway](/private-install/databricks-app/ai-gateway) path), and

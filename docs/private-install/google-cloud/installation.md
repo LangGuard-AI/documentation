@@ -335,7 +335,7 @@ Steps 3/4 and 4/4 each run three Kubernetes Jobs in the `langguard` namespace:
 | Job | Function |
 |---|---|
 | `db-migration` | Applies the LangGuard database schema with `/app/langguard ops db-migrate`, as the `lg_admin` database user. Terraform updates the `langguard-dashboard` Deployment only after this Job completes. |
-| `cloudsql-discovery-schema` | Creates the `discovery` schema and makes the application's IAM database user its owner. The catalog in `otel-ingest` applies its own schema there when it starts. Terraform updates the `otel-ingest` Deployment only after this Job completes and after the `langguard-dashboard` rollout completes. |
+| `cloudsql-discovery-schema` | Creates the `discovery` schema and makes the application's IAM database user its owner. The catalog in `otel-ingest` applies its own schema there when it starts. Terraform updates the `otel-ingest` Deployment only after this Job and `db-migration` complete. Terraform updates `langguard-dashboard` after the `otel-ingest` rollout (see the rollout order in the upgrade section). |
 | `cloudsql-app-grants` | Gives the application's IAM database user `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the tables in the `public`, `catalog`, `opencite` and `drizzle` schemas. It runs after `db-migration`. |
 
 Each Job name ends with a timestamp. Terraform waits up to 5 minutes for each Job.

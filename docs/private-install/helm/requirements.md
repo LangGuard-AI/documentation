@@ -26,7 +26,7 @@ adds the Azure-specific requirements and the Azure commands.
 
 | | CPU requests | Memory requests | Memory limits |
 |---|---|---|---|
-| LangGuard workloads without the AI gateway (2 dashboard pods) | 1.25 vCPU | 2.8 GiB | 6.8 GiB |
+| LangGuard workloads without the AI gateway (2 dashboard pods) | 1.25 vCPU | 2.8 GiB | 8.8 GiB |
 | Each dashboard pod above 2 (the autoscaler goes up to 6) | 0.2 vCPU | 0.5 GiB | 1 GiB |
 | AI gateway (2 `litellm` pods, `aiGateway.replicas`) | 1 vCPU | 2 GiB | 4 GiB |
 | Job `ai-gateway-migration`, only while an install or upgrade runs | 0.25 vCPU | 1 GiB | 2 GiB |

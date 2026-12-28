@@ -82,7 +82,15 @@ The intervals are tunable via `DATABRICKS_POLL_INTERVAL_MS`,
 As traces are processed, the **discovery** sidecar discovers the agents, models,
 tools, MCP servers, and downstream systems in your workspace and populates the
 [Data Catalog](/features/data-catalog) and [Agent Discovery](/features/discovery).
-No per-agent instrumentation is required. The sidecar keeps its catalog in the
+No per-agent instrumentation is required.
+
+The discovery sidecar also reads your workspace in its own loop: MLflow traces, Genie
+and MCP servers, and the new rows of `system.ai_gateway.usage`. It discovers the assets
+in them. It reads again 10 s after a read that found data, and doubles the wait after a
+read that found none, up to 20 min. When nobody uses the app, the loop stops until the
+app is used again.
+
+The sidecar keeps its catalog in the
 Lakebase database of the app (schema `discovery`), so the discovered assets stay
 when the app restarts.
 
