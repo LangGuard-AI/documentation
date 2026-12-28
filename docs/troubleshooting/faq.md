@@ -104,7 +104,7 @@ It depends on the integration type:
 
 ### Can I trigger a manual sync?
 
-Yes. For polling integrations, click the **Sync** button on the integration card to sync immediately.
+Yes. For polling integrations, click **Sync now** on the integration card to sync immediately.
 
 ### What happens if a sync fails?
 

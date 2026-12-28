@@ -821,7 +821,7 @@ these changes:
 - The migration does not copy the assets that the catalog read from the platforms of the
   Databricks, Azure AI Foundry, Google Agent Platform, AWS Bedrock and LiteLLM
   integrations. They come back at the next sync of each integration. To get them at once,
-  click **Sync Now** for each of these integrations after the upgrade.
+  click **Sync now** for each of these integrations after the upgrade.
 - The catalog connects to the Databricks host, the LiteLLM URL and the Azure AI Foundry
   endpoints only over `https`, at public addresses, and without an HTTP proxy (see
   [Outbound access from the cluster](/private-install/helm/requirements#outbound-access-from-the-cluster)).
@@ -932,7 +932,7 @@ For the minutes of steps 2 to 4, the old dashboard processes the traces that the
 `otel-ingest` pods receive. It evaluates the policies on them, but these traces can miss
 data that this version adds, for example the token and cost totals. The Discovery pages
 and the syncs of integrations can fail, because the old dashboard has no key for the
-catalog API. The dashboard rollout in step 4 ends both. Then click **Sync Now** for each
+catalog API. The dashboard rollout in step 4 ends both. Then click **Sync now** for each
 integration.
 
 If step 2 fails, keep the dashboard paused: its Deployment can have the new pod template.

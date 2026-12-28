@@ -335,7 +335,7 @@ Steps 3/4 and 4/4 each run three Kubernetes Jobs in the `langguard` namespace:
 | Job | Function |
 |---|---|
 | `db-migration` | Applies the LangGuard database schema with `/app/langguard ops db-migrate`, as the `lg_admin` database user. Terraform updates the `langguard-dashboard` Deployment only after this Job completes. |
-| `cloudsql-discovery-schema` | Creates the `discovery` schema and makes the application's IAM database user its owner. The catalog in `otel-ingest` applies its own schema there when it starts. Terraform updates the `otel-ingest` Deployment only after this Job and `db-migration` complete. Terraform updates `langguard-dashboard` after the `otel-ingest` rollout (see the rollout order in the upgrade section). |
+| `cloudsql-discovery-schema` | Creates the `discovery` schema and makes the application's IAM database user its owner. The catalog in `otel-ingest` applies its own schema there when it starts. Terraform updates the `otel-ingest` Deployment only after this Job and `db-migration` complete. Terraform updates `langguard-dashboard` after the `otel-ingest` rollout (see [the rollout order](#upgrade-catalog)). |
 | `cloudsql-app-grants` | Gives the application's IAM database user `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the tables in the `public`, `catalog`, `opencite` and `drizzle` schemas. It runs after `db-migration`. |
 
 Each Job name ends with a timestamp. Terraform waits up to 5 minutes for each Job.
@@ -689,7 +689,7 @@ changes:
   logs into them. It deletes no table.
 - The migration does not copy the assets that the catalog read from the platforms of your
   integrations, for example Databricks and LiteLLM. They come back at the next sync of
-  each integration. To get them at once, click **Sync Now** for each of these
+  each integration. To get them at once, click **Sync now** for each of these
   integrations after the upgrade.
 - The catalog stores no integration credentials. The dashboard sends the configuration of
   an integration with each discovery request.
@@ -727,7 +727,7 @@ From step 4 until `install.sh` deletes it, the catalog of the bundle before cont
 read the platforms of your integrations. It sends these data to a route that only the
 dashboard of the bundle before has. The data that it sends to a dashboard pod of this
 bundle is lost. The catalog of this bundle reads these data again at the next sync of
-each integration. After the upgrade, click **Sync Now** for each integration to get them
+each integration. After the upgrade, click **Sync now** for each integration to get them
 at once.
 
 The old `otel-ingest` pod puts the data that it cannot send to the catalog in a queue in

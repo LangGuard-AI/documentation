@@ -81,7 +81,7 @@ How traces arrive in LangGuard depends on the type of integration you connected:
 - **Platform integrations** (Databricks, Azure AI Foundry, AWS Bedrock) — At each sync of the integration, LangGuard's discovery service reads the new traces and the AI assets from the platform.
 - **Polling integrations** — Some integrations periodically fetch new traces. The default interval is 15 minutes, configurable from 1 minute to 1 hour. When no users are active, the interval automatically backs off to conserve resources.
 
-For polling integrations, you can see the **Last Sync** time and **Sync Status** on the integration card. Click the **Sync** button (refresh icon) to trigger an immediate sync.
+For polling integrations, you can see the **Last Sync** time and **Sync Status** on the integration card. Click **Sync now** (refresh icon) to trigger an immediate sync.
 
 ## Step 5: Explore Your Traces
 

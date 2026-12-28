@@ -528,7 +528,7 @@ records 0 items, and the traces arrive later when the proxy sends them. If no tr
 
 1. Verify your proxy URL is accessible from LangGuard
 2. Check that your key has the correct permissions
-3. Wait for the next sync of the integration, or click **Sync Now** on the integration.
+3. Wait for the next sync of the integration, or click **Sync now** on the integration card.
 
 ### "Discovery service is not available"
 
