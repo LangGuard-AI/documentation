@@ -58,8 +58,6 @@ with the admin role. With the **Manual** setup, you
    - **LiteLLM Virtual Key**: Your LiteLLM master key or virtual key
    - **Proxy Base URL**: Your LiteLLM proxy endpoint (see
      [Proxy URL requirements](#proxy-url-requirements))
-   - **Poll Interval (seconds)** (optional): How often LangGuard polls the proxy for
-     discovery. The default is 300. The minimum is 30. Enter a whole number.
    - **OpenTelemetry and guardrails**: Select **Manual** (the default) or **Automatic**. See
      [Set up OpenTelemetry and guardrails](#set-up-opentelemetry-and-guardrails)
 5. Click **Connect LiteLLM**
@@ -214,7 +212,7 @@ To connect a proxy that is not reachable from the internet, use one of these opt
 
 ### Discovered Inventory
 
-LangGuard polls the proxy on the **Poll Interval** and records:
+At each sync of the integration, LangGuard polls the proxy and records:
 
 | Item | Description |
 |------|-------------|
@@ -530,7 +528,7 @@ records 0 items, and the traces arrive later when the proxy sends them. If no tr
 
 1. Verify your proxy URL is accessible from LangGuard
 2. Check that your key has the correct permissions
-3. Wait for the next poll. The **Poll Interval** sets how often LangGuard polls the proxy.
+3. Wait for the next sync of the integration, or click **Sync Now** on the integration.
 
 ### "Discovery service is not available"
 

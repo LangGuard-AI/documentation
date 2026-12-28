@@ -121,7 +121,7 @@ optional settings.
 3. Go to **Access Tokens** > **Generate New Token**
 :::
 
-For detailed configuration including Unity Catalog sync and Python bridge setup, see the [Databricks Integration Guide](/integrations/databricks).
+For the discovery options and troubleshooting, see the [Databricks Integration Guide](/integrations/databricks).
 
 ### Azure AI Foundry
 

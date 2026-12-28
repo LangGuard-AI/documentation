@@ -99,8 +99,8 @@ No. We don't share, sell, or use your data for any purpose other than providing 
 ### How often does LangGuard sync data?
 
 It depends on the integration type:
-- **OTLP and webhook integrations** (LangChain, CrewAI, Claude Code, Databricks, Azure AI Foundry, etc.) deliver traces in real time — no polling interval applies.
-- **Polling integrations** sync every 15 minutes by default. You can configure this from 1 minute to 1 hour in your integration settings. The interval automatically backs off during idle periods.
+- **OTLP and webhook integrations** (LangChain, CrewAI, Claude Code, etc.) deliver traces in real time — no polling interval applies.
+- **Polling integrations** (for example Databricks and Azure AI Foundry) sync every 15 minutes by default. You can configure this from 1 minute to 1 hour in your integration settings. The interval automatically backs off during idle periods.
 
 ### Can I trigger a manual sync?
 
