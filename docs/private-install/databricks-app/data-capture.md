@@ -89,6 +89,9 @@ runs, Genie spaces and messages, MCP servers, and the new rows of
 `system.ai_gateway.usage`. It discovers the assets in them. It reads again 10 s after a
 read that found data, and doubles the wait after a read that found none, up to 20 min.
 When nobody uses the app for 30 min, the loop stops until the app is used again.
+When many new rows wait in `system.ai_gateway.usage`, the loop reads them one read
+after the other and starts no new read after 5 min. It does this also when the loop
+stops in the meantime. The next read continues with the remaining rows.
 
 The sidecar keeps its catalog in the Lakebase database of the app (schema
 `discovery`), so the discovered assets stay when the app restarts.
