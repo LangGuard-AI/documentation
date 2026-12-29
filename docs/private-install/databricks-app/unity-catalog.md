@@ -46,7 +46,6 @@ schema:
 | `langguard_traces_otel` | Root spans → trace schema (with cost computed inline) |
 | `langguard_inference_traces` | AI Gateway inference (`*_payload`) tables, regenerated at runtime |
 | `langguard_observations` | Child spans → observations |
-| `langguard_trace_stats` | Pre-aggregated hourly stats for dashboards |
 
 :::warning External storage required
 The `langguard_otel` schema must be backed by **customer-managed external storage**

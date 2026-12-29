@@ -90,7 +90,7 @@ On a **fresh workspace** the script runs the interactive installer first:
 
 On a **subsequent deploy** (the `langguard-secrets` scope already exists) the
 installer is skipped: the script redeploys the bundle, refreshes the Unity Catalog
-views (`langguard_traces`, `langguard_observations`, `langguard_trace_stats`),
+views (`langguard_traces`, `langguard_observations` and the views they read),
 re-grants permissions, and restarts the app.
 
 ### AWS S3 storage credentials (if needed)
