@@ -76,7 +76,11 @@ By default Claude Code sends logs. It sends traces only when you turn on the bet
 
 ### Turn On Traces
 
-Set these variables in addition to your logs setup:
+:::warning Send logs or traces, not both
+Logs and traces both report each model call. If you send both, LangGuard records every call twice. To use traces, remove `OTEL_LOGS_EXPORTER` (or set it to `none`) before you add these variables.
+:::
+
+Set these variables:
 
 | Variable | Value | Description |
 |----------|-------|-------------|
@@ -178,13 +182,18 @@ Rules:
 - Set the variable in one place only. A value in the `env` block of the Claude Code settings file replaces a value in the process environment.
 - Claude Code adds these attributes to the resource and to every span, log event, and metric point.
 
-**Windows.** This script sets the UPN and the SID of the current user as a user environment variable. Run it once per user, for example from a sign-in script. A computer that is not joined to a domain has no UPN, so the script falls back to the user name.
+**Windows.** This script sets the UPN and the SID of the current user as a user environment variable. Run it once per user, for example from a sign-in script. A computer that is not joined to a domain has no UPN, so the script stops with an error. For that user, put the email address in the first line. The script keeps the other attributes that are already in the variable.
 
 ```powershell
 $upn = whoami /upn 2>$null
-if (-not $upn) { $upn = $env:USERNAME }
+if ($upn -notlike '*@*') { throw 'This user has no UPN. In the first line, set $upn to the email address of the user.' }
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-[Environment]::SetEnvironmentVariable('OTEL_RESOURCE_ATTRIBUTES', "enduser.id=$upn,enduser.directory_id=$sid,langguard.user.email=$upn", 'User')
+$name = 'OTEL_RESOURCE_ATTRIBUTES'
+# Keep the other attributes that are already set
+$keep = @([Environment]::GetEnvironmentVariable($name, 'User') -split ',' |
+  Where-Object { $_ -and $_ -notmatch '^(enduser[.]id|enduser[.]directory_id|langguard[.]user[.]email)=' })
+$value = ($keep + "enduser.id=$upn" + "enduser.directory_id=$sid" + "langguard.user.email=$upn") -join ','
+[Environment]::SetEnvironmentVariable($name, $value, 'User')
 ```
 
 Start a new terminal or restart the editor after you run the script, so that Claude Code reads the new value.
