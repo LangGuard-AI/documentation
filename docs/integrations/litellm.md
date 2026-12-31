@@ -329,11 +329,9 @@ call in this order:
 2. **Size.** LangGuard refuses a request body that is larger than 10 MB.
 3. **Agent quarantine.** If the agent is in [quarantine](/features/agent-quarantine), LangGuard
    answers `BLOCKED` for LLM calls and MCP tool calls.
-4. **Per-key opt-out.** If the metadata of the LiteLLM virtual key has `guardrails_enabled` set
-   to `false`, LangGuard skips the prompt and response checks of step 5. This opt-out does not
-   apply to MCP tool calls.
-5. **Policy evaluation.** LangGuard evaluates the call against your enabled policies, as the
-   table shows.
+4. **Policy evaluation.** LangGuard evaluates the call against your enabled policies, as the
+   table shows. To skip the checks for a key or a team of your proxy, see
+   [Skip the checks for a key or a team](#skip-the-checks-for-a-key-or-a-team).
 
 | Mode | When it runs | What LangGuard checks |
 |---|---|---|
@@ -372,6 +370,38 @@ LiteLLM block the call. The MCP servers and tools that LiteLLM offers to agents 
 the mode too: in Enforce mode a server or tool set to **Block** on the MCP Enforcement
 page is not offered, and in Shadow mode it is, with one exception (see
 [The AI Gateway tool list](/settings/enforcement-mode#the-ai-gateway-tool-list)).
+
+### Skip the checks for a key or a team
+
+LangGuard cannot skip the checks for one key of your proxy. LiteLLM does not send the metadata of
+the virtual key with a guardrail call. It sends only the identity of the key, for example its
+alias, its user and its team (LiteLLM 1.108.10).
+
+To skip the checks for a key or a team, use the LiteLLM setting `opted_out_global_guardrails`.
+Set it in the metadata of the key or of the team in your proxy. The value is a list of guardrail
+names. To skip only the prompt and response checks, name the guardrails of the chat modes:
+
+```json
+{
+  "opted_out_global_guardrails": [
+    "production-litellm-proxy-langguard-pre_call",
+    "production-litellm-proxy-langguard-post_call"
+  ]
+}
+```
+
+Use the guardrail names of your install: the names that
+[the automatic install](#what-the-install-does) gives, or the names in your `config.yaml`.
+
+Only a proxy admin can add this setting (LiteLLM 1.108.32 and later). In earlier versions, other
+users, for example team admins, can add it too. They can then turn off the LangGuard checks for
+their keys without the approval of a proxy admin.
+
+LiteLLM then does not call LangGuard for the calls of that key or team. LangGuard does not check
+these calls and records no guardrail result for them. Their traces still reach LangGuard if the
+proxy [forwards its traces with OpenTelemetry](#forward-traces-with-opentelemetry). If you also
+name the guardrails of the MCP modes, LangGuard does not check the MCP tool calls of the key or
+the team.
 
 ### If the automatic install fails
 
